@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>Marzouq — Backend Lead · CV</title>
+<style>
+  :root{
+    --bg:#0f141a; --bg-2:#131a21; --panel:#161e27; --panel-2:#1c2631;
+    --ink:#eef6fc; --ink-dim:#c3d5e2; --ink-faint:#8496a5;
+    --acc:#1668a0; --acc-bright:#4db8f7; --acc-pale:#a8ddfa;
+    --line:rgba(168,221,250,.20); --line-soft:rgba(255,255,255,.09);
+    --glow:rgba(77,184,247,.35); --chip:#1a242f;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f2f7fb; --bg-2:#e8f1f8; --panel:#ffffff; --panel-2:#eef5fa;
+      --ink:#12222f; --ink-dim:#3d5265; --ink-faint:#64798a;
+      --acc:#075985; --acc-bright:#0284c7; --acc-pale:#075985;
+      --line:rgba(7,89,133,.30); --line-soft:rgba(7,89,133,.14);
+      --glow:rgba(2,132,199,.20); --chip:#e6f0f7;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{overflow-x:hidden;max-width:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"Cascadia Code","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  a{color:var(--acc-pale)}
+  @media (prefers-color-scheme: light){ a{color:var(--acc)} }
+  .progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:90;
+    background:linear-gradient(90deg,var(--acc),var(--acc-bright),var(--acc-pale))}
+
+  /* ---------- nav ---------- */
+  .navwrap{position:relative;z-index:60;max-width:1060px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:14px;z-index:60;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    margin-top:16px;padding:8px 10px 8px 22px;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--line-soft);border-radius:99px;box-shadow:0 16px 40px -22px rgba(0,0,0,.55)}
+  nav .brand{font-weight:700;letter-spacing:.04em;margin-right:auto;font-size:1.05rem}
+  nav .brand span{color:var(--acc-bright)}
+  nav a{color:var(--ink-dim);text-decoration:none;font-size:.9rem;padding:8px 14px;min-height:36px;
+    display:inline-flex;align-items:center;border-radius:99px;transition:color .25s,background .25s}
+  nav a:hover{color:var(--acc-pale);background:rgba(22,104,160,.30)}
+  @media (prefers-color-scheme: light){ nav a:hover{color:var(--acc)} }
+  @media (max-width:560px){ nav{gap:2px;padding:8px;border-radius:24px} nav a{font-size:.84rem;padding:7px 9px} nav .brand{font-size:.98rem} }
+
+  /* ============================================================
+     THE BRAIN — a free node-graph explorer in a fixed square.
+     Phone: the square IS the hero — the whole graph lives inside
+     the frame, you drag/zoom inside it, the frame never moves.
+     Desktop: the same square, with a header above and real text
+     beside it. No journey, no stops, no scroll-jacking.
+     ============================================================ */
+  .graph-section{max-width:1180px;margin:0 auto;padding:14px 20px 0}
+  .hero-head{margin:10px 0 20px}
+  .hero-head .kicker{font-size:.72rem;letter-spacing:.22em;color:var(--ink-faint);text-transform:uppercase}
+  .hero-head h1{margin:6px 0 6px;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.12;font-weight:800;max-width:22em}
+  .hero-head h1 .hl{color:var(--acc-bright)}
+  .hero-head p{margin:0;color:var(--ink-dim);max-width:62ch;font-size:1.02rem}
+  .hero-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
+  .hero-side{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+  .hero-side p{margin:0;color:var(--ink-dim);font-size:.99rem}
+  .hero-side p strong{color:var(--ink)}
+  .hero-side h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .fact-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .fact-list li{display:flex;gap:10px;align-items:baseline;color:var(--ink-dim);font-size:.95rem}
+  .fact-list b{color:var(--acc-bright);font-weight:800;white-space:nowrap}
+  .cluster-links{display:flex;flex-wrap:wrap;gap:8px}
+  .cluster-link{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;border-radius:99px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-size:.88rem;font-weight:700;
+    transition:transform .2s,border-color .2s,background .2s}
+  .cluster-link i{width:8px;height:8px;border-radius:50%;background:var(--acc-bright);flex:none}
+  .cluster-link:hover{transform:translateY(-2px);border-color:var(--acc-bright);background:rgba(22,104,160,.22)}
+  .how-box{border:1px dashed var(--line);border-radius:14px;padding:14px 16px;color:var(--ink-dim);font-size:.92rem}
+  .how-box b{color:var(--ink)}
+
+  .graph-frame{position:relative;width:min(100%,calc(100svh - 170px));min-width:0;aspect-ratio:1/1;margin-inline:auto;
+    border:1px solid var(--line);border-radius:22px;overflow:hidden;isolation:isolate;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.6);
+    background:
+      radial-gradient(120% 90% at 78% -10%, rgba(22,104,160,.32), transparent 60%),
+      radial-gradient(110% 100% at -12% 112%, rgba(22,104,160,.24), transparent 60%),
+      var(--bg-2)}
+  @media (prefers-color-scheme: light){
+    .graph-frame{background:
+      radial-gradient(120% 90% at 78% -10%, rgba(168,221,250,.55), transparent 60%),
+      radial-gradient(110% 100% at -12% 112%, rgba(168,221,250,.45), transparent 60%),
+      var(--bg-2)}
+  }
+  #graphCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-side{display:none}
+    .graph-frame{width:100%}
+    /* phone: the page is the square. The head text goes away, the
+       section pins to the top of the viewport and stays there —
+       the graph never scrolls away while the CV scrolls beneath. */
+    .hero-head{display:none}
+    .graph-section{position:sticky;top:6px;z-index:45;background:var(--bg);
+      padding:8px 12px 12px;border-radius:0 0 24px 24px;box-shadow:0 18px 30px -18px rgba(0,0,0,.45)}
+    section,footer{scroll-margin-top:calc(100vw - 4px)}
+  }
+  #graphCanvas:active{cursor:grabbing}
+  #graphCanvas.over-node{cursor:pointer}
+
+  .graph-tag{position:absolute;z-index:4;top:16px;left:18px;pointer-events:none;max-width:min(430px,72vw)}
+  .graph-tag .kicker{font-size:.7rem;letter-spacing:.22em;color:var(--ink-faint);text-transform:uppercase}
+  .graph-tag .hint{margin-top:3px;font-size:.84rem;color:var(--ink-dim)}
+  @media (max-width:640px){ .graph-tag .hint{display:none} }
+
+  /* the panel that opens beside the focused node */
+  .node-panel{position:absolute;z-index:6;left:22px;bottom:22px;width:min(430px,calc(100% - 44px));
+    max-height:calc(100% - 24px);overflow-y:auto;
+    background:color-mix(in srgb, var(--panel) 92%, transparent);
+    border:1px solid var(--line);border-radius:18px;padding:24px 26px 20px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 28px 60px -24px rgba(0,0,0,.65);
+    transition:opacity .3s ease,transform .3s ease}
+  .node-panel.swap{animation:panelIn .35s cubic-bezier(.2,.8,.3,1)}
+  @keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .node-panel .np-kicker{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-bright);font-weight:800}
+  .node-panel h1,.node-panel h2{margin:6px 0 8px;font-size:clamp(1.6rem,4.4vw,2.3rem);line-height:1.12;font-weight:800}
+  .node-panel p{margin:0;color:var(--ink-dim);font-size:.98rem}
+  .node-panel .np-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .node-panel .np-meta span{font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:99px;
+    background:rgba(22,104,160,.35);color:var(--acc-pale)}
+  @media (prefers-color-scheme: light){ .node-panel .np-meta span{color:var(--acc);background:rgba(2,132,199,.12)} }
+  .node-panel .np-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .np-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 18px;border-radius:10px;
+    font-weight:700;font-size:.92rem;text-decoration:none;cursor:pointer;font-family:inherit;
+    border:1px solid var(--line);background:transparent;color:var(--ink);transition:transform .2s,border-color .2s,background .2s}
+  .np-btn:hover{transform:translateY(-2px);border-color:var(--acc-bright)}
+  .np-btn.primary{background:var(--acc);color:#eaf7ff;border-color:transparent}
+  .np-btn.primary:hover{background:#1b78b8}
+
+  /* animated name, root panel only */
+  .hero-name{font-size:clamp(2.1rem,6vw,2.9rem);font-weight:800;line-height:1.05;margin:6px 0 8px;letter-spacing:.04em}
+  .hero-name .ltr{display:inline-block;opacity:0;transform:translateY(22px);
+    background-image:linear-gradient(100deg,#1668a0 0%,#4db8f7 35%,#d9f2ff 50%,#4db8f7 65%,#1668a0 100%);
+    background-size:250% 100%;background-position:110% 0;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:heroIn .7s cubic-bezier(.2,.9,.3,1.2) forwards,sheenMove 5s linear infinite}
+  .hero-name .ltr:nth-child(1){animation-delay:.1s,0s}.hero-name .ltr:nth-child(2){animation-delay:.19s,-.7s}
+  .hero-name .ltr:nth-child(3){animation-delay:.28s,-1.4s}.hero-name .ltr:nth-child(4){animation-delay:.37s,-2.1s}
+  .hero-name .ltr:nth-child(5){animation-delay:.46s,-2.8s}.hero-name .ltr:nth-child(6){animation-delay:.55s,-3.5s}
+  .hero-name .ltr:nth-child(7){animation-delay:.64s,-4.2s}
+  @keyframes heroIn{to{opacity:1;transform:none}}
+  @keyframes sheenMove{from{background-position:110% 0}to{background-position:-110% 0}}
+  .root-lines{margin:0 0 10px;color:var(--acc-pale);font-weight:600;font-size:1rem;line-height:1.5}
+  @media (prefers-color-scheme: light){ .root-lines{color:var(--acc)} }
+
+  /* zoom / overview controls */
+  .graph-controls{position:absolute;z-index:6;right:20px;bottom:22px;display:flex;gap:8px}
+  .ctl-btn{min-width:44px;height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);cursor:pointer;
+    background:color-mix(in srgb, var(--panel) 88%, transparent);color:var(--acc-pale);font-size:1.05rem;font-weight:700;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .2s,transform .2s;font-family:inherit}
+  .ctl-btn:hover{border-color:var(--acc-bright);transform:translateY(-2px)}
+  .ctl-btn.txt{font-size:.82rem;letter-spacing:.02em}
+  @media (prefers-color-scheme: light){ .ctl-btn{color:var(--acc)} }
+  @media (max-width:640px){
+    .graph-controls{top:10px;right:10px;bottom:auto;flex-direction:column;gap:6px}
+    .ctl-btn{min-width:38px;width:38px;height:38px;padding:0;font-size:.95rem;border-radius:50%}
+    .ctl-btn .ctl-txt{display:none}
+    .node-panel{left:12px;right:12px;bottom:12px;width:auto;padding:18px 20px 14px;max-height:54%;overflow-y:auto}
+    .graph-tag{top:12px;left:12px;max-width:calc(100vw - 76px)}
+  }
+
+  /* ---------- page below the graph: the full CV in plain text ---------- */
+  .wrap{position:relative;max-width:1060px;margin:0 auto;padding:0 20px 90px}
+  section{margin-top:74px;scroll-margin-top:100px}
+  footer{scroll-margin-top:100px}
+  .sec-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(1.9rem,5.5vw,2.7rem);margin:0;font-weight:800}
+  .sec-head .rule{flex:1;height:2px;border-radius:99px;background:linear-gradient(90deg,var(--acc),transparent);
+    transform-origin:left;transform:scaleX(0);transition:transform 1s ease .15s}
+  .inview .sec-head .rule{transform:scaleX(1)}
+  .sec-sub{color:var(--ink-faint);margin:0 0 26px;font-size:.98rem}
+  .rv{opacity:0;transform:perspective(1200px) rotateX(14deg) translateY(42px) scale(.97);
+    transform-origin:50% 100%;transition:opacity .8s ease,transform .9s cubic-bezier(.16,.8,.24,1)}
+  .rv-l{transform:perspective(1200px) rotateY(-13deg) translateX(-44px)}
+  .rv-r{transform:perspective(1200px) rotateY(13deg) translateX(44px)}
+  .rv-z{transform:perspective(1200px) translateZ(-130px) translateY(22px) scale(.93)}
+  .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+  .inview .rv,.rv.inview{opacity:1;transform:none}
+  @media (max-width:640px){
+    .rv-l{transform:perspective(900px) rotateY(-8deg) translateX(-10px)}
+    .rv-r{transform:perspective(900px) rotateY(8deg) translateX(10px)}
+  }
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:6px 0;padding-top:28px;border-top:1px solid var(--line-soft)}
+  .stat .num{font-size:clamp(2.2rem,5.5vw,3.2rem);font-weight:800;color:var(--acc-bright);line-height:1.05}
+  .stat .lbl{color:var(--ink-faint);font-size:.74rem;margin-top:7px;text-transform:uppercase;letter-spacing:.13em}
+  @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr)} }
+
+  .about-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;padding:28px 30px;font-size:1.05rem;color:var(--ink-dim)}
+  .about-card strong{color:var(--ink)}
+  .about-card p{margin:0 0 14px}.about-card p:last-child{margin-bottom:0}
+
+  .job-card{border-top:1px solid var(--line-soft);padding:28px 10px 30px;transition:background .3s,padding-left .3s}
+  .job:last-child .job-card{border-bottom:1px solid var(--line-soft)}
+  .job-card:hover{background:color-mix(in srgb, var(--panel) 65%, transparent);padding-left:20px}
+  .job-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+  .job h3{margin:0;font-size:1.32rem}
+  .job h3 .co{color:var(--acc-pale)}
+  @media (prefers-color-scheme: light){ .job h3 .co{color:var(--acc)} }
+  .job .when{color:var(--acc-bright);font-size:.85rem;font-weight:700;white-space:nowrap}
+  .job .where{color:var(--ink-faint);font-size:.9rem;margin:2px 0 10px}
+  .job ul{margin:0;padding-left:20px;color:var(--ink-dim)}
+  .job li{margin:5px 0}
+  .job .links{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+  .mini-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border:1px solid var(--line);
+    border-radius:99px;font-size:.85rem;font-weight:600;text-decoration:none;color:var(--acc-pale);transition:background .25s,transform .25s}
+  @media (prefers-color-scheme: light){ .mini-link{color:var(--acc)} }
+  .mini-link:hover{background:rgba(22,104,160,.30);transform:translateY(-2px)}
+
+  .gh-panel{background:#0f141a;border:1px solid var(--line-soft);border-radius:16px;padding:18px;overflow:hidden}
+  .snake-img,.streak-img{max-width:100%;height:auto;display:block}
+  .gh-row{display:grid;grid-template-columns:auto 1fr;gap:16px;margin-top:16px;align-items:stretch}
+  .gh-row .gh-panel{display:flex;align-items:center}
+  .gh-side{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .gh-side h3{margin:0;font-size:1.2rem}.gh-side p{margin:0;color:var(--ink-dim)}
+  .gh-pins{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:760px){ .gh-row{grid-template-columns:1fr} .gh-panel{padding:12px} }
+
+  .chip-grid{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 15px;background:var(--chip);
+    border:1px solid var(--line-soft);border-radius:10px;font-size:.92rem;font-weight:600;color:var(--ink);
+    transition:transform .22s,border-color .22s,background .22s}
+  .chip i{width:9px;height:9px;border-radius:3px;background:var(--acc-bright);flex:none}
+  .chip:hover{transform:translateY(-4px) rotate(-1deg);border-color:var(--acc-bright);background:var(--panel-2)}
+  .chip[data-node]{cursor:pointer}
+  .stack-group{margin-bottom:22px}
+  .stack-group h3{font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 12px}
+  .learning-note{display:flex;align-items:center;gap:10px;color:var(--ink-dim);margin-top:6px;flex-wrap:wrap}
+  .chip.learn{border-style:dashed;border-color:var(--line)}
+
+  .pin-line{margin:2px 0 26px;min-height:1.7em;font-size:clamp(1.05rem,3vw,1.3rem);color:var(--acc-pale);font-weight:600}
+  @media (prefers-color-scheme: light){ .pin-line{color:var(--acc)} }
+  .caret{display:inline-block;width:.55em;height:1.05em;margin-left:3px;vertical-align:-.15em;background:var(--acc-bright);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){ .proj-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .proj-grid{grid-template-columns:1fr} }
+  .proj{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;padding:24px;
+    display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);position:relative;overflow:hidden;
+    transition:transform .3s,border-color .3s,box-shadow .3s;transform-style:preserve-3d;will-change:transform}
+  .proj::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at var(--mx,50%) var(--my,0%),rgba(168,221,250,.14),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .proj:hover::before{opacity:1}
+  .proj:hover{border-color:var(--acc-bright);box-shadow:0 20px 40px -18px var(--glow)}
+  .proj .pin{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc-bright);font-weight:800}
+  .proj h3{margin:0;font-size:1.15rem}
+  .proj p{margin:0;color:var(--ink-dim);font-size:.94rem;flex:1}
+  .proj .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .proj .tags span{font-size:.75rem;padding:3px 9px;border-radius:99px;background:rgba(22,104,160,.32);color:var(--acc-pale);font-weight:600}
+  @media (prefers-color-scheme: light){ .proj .tags span{color:var(--acc);background:rgba(2,132,199,.12)} }
+  .proj .go{font-weight:700;color:var(--acc-pale);font-size:.9rem}
+  @media (prefers-color-scheme: light){ .proj .go{color:var(--acc)} }
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){ .two-col{grid-template-columns:1fr} }
+  .card{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;padding:24px;transition:transform .3s,border-color .3s}
+  .card:hover{transform:translateY(-4px);border-color:var(--acc-bright)}
+  .card h3{margin:0 0 4px;font-size:1.1rem}.card p{margin:0;color:var(--ink-dim)}
+  .card .meta{color:var(--ink-faint);font-size:.88rem;margin-top:6px}
+
+  footer{margin-top:74px;text-align:center}
+  .contact-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+  .badge{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 16px;border-radius:8px;
+    font-size:.88rem;font-weight:600;text-decoration:none;transition:transform .25s,box-shadow .25s}
+  .badge:hover{transform:translateY(-3px)}
+  .badge.b-em{background:var(--acc);color:#eaf7ff}
+  .badge.b-dark{background:#1c2a38;color:var(--acc-pale);border:1px solid var(--line)}
+  @media (prefers-color-scheme: light){ .badge.b-dark{background:#e6f0f7;color:var(--acc)} }
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:10px;
+    font-weight:700;text-decoration:none;font-size:.98rem;transition:transform .25s,background .25s}
+  .btn.primary{background:var(--acc);color:#eaf7ff}
+  .btn.primary:hover{transform:translateY(-3px);background:#1b78b8}
+  .foot-wave{height:5px;border-radius:99px;max-width:520px;margin:44px auto 26px;
+    background:linear-gradient(90deg,transparent,var(--acc),var(--acc-pale),var(--acc),transparent);background-size:200% 100%;animation:waveSlide 5s linear infinite}
+  @keyframes waveSlide{to{background-position:200% 0}}
+  .foot-note{color:var(--ink-faint);font-size:.85rem;margin-top:14px}
+
+  .to-top{position:fixed;right:20px;bottom:20px;z-index:80;width:54px;height:54px;border-radius:50%;
+    border:1px solid var(--line);background:color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--acc-pale);cursor:pointer;
+    display:grid;place-items:center;opacity:.55;transform:translateY(8px);transition:opacity .35s,transform .35s}
+  .to-top.show{opacity:1;transform:none;pointer-events:auto}
+  .to-top svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+  .to-top svg.ring circle{fill:none;stroke-width:2.5}
+  .to-top .ring-bg{stroke:var(--line-soft)}
+  .to-top .ring-fg{stroke:var(--acc-bright);stroke-linecap:round}
+  @media (prefers-color-scheme: light){ .to-top{color:var(--acc)} }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+    .rv,.rv-l,.rv-r,.rv-z{opacity:1;transform:none}
+    .hero-name .ltr{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="navwrap">
+  <nav aria-label="Sections">
+    <div class="brand">Mᴀʀᴢᴏᴜǫ<span>.</span></div>
+    <a href="#experience">Experience</a>
+    <a href="#github">GitHub</a>
+    <a href="#stack">Stack</a>
+    <a href="#projects">Projects</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div>
+
+<!-- ================= THE BRAIN — free graph explorer in a square ================= -->
+<section class="graph-section" id="top">
+  <div class="hero-head">
+    <div class="kicker">one connected brain · the whole CV in one graph</div>
+    <h1>Everything I do is <span class="hl">connected</span> — so the CV is a graph, not a list.</h1>
+    <p>Jobs, tools, projects, code — every node below is a real piece of my work, wired to the pieces it actually depends on. Drag it around, zoom in, tap anything: the text next to it is the real story, in my own words.</p>
+  </div>
+
+  <div class="hero-grid">
+    <aside class="hero-side">
+      <div>
+        <h3>who</h3>
+        <p>I'm <strong>marzouq</strong> — backend lead at <strong>DineNorder</strong>, leading a team of 5 from Cairo, building the backend restaurants in Doha run on. Python and PostgreSQL are home; the graph shows you the rest.</p>
+      </div>
+      <div>
+        <h3>the short version</h3>
+        <ul class="fact-list">
+          <li><b>5</b><span>engineers on my team at DineNorder</span></li>
+          <li><b>60+</b><span>tables in the platform I lead</span></li>
+          <li><b>1,844</b><span>GitHub contributions, 1,063 last year</span></li>
+          <li><b>7</b><span>roles since 2022 — Doha, Cairo, remote</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>jump to a cluster</h3>
+        <div class="cluster-links">
+          <button class="cluster-link" type="button" data-fly="experience"><i></i>experience</button>
+          <button class="cluster-link" type="button" data-fly="stack"><i></i>things i use</button>
+          <button class="cluster-link" type="button" data-fly="projects"><i></i>projects</button>
+          <button class="cluster-link" type="button" data-fly="github"><i></i>github</button>
+          <button class="cluster-link" type="button" data-fly="education"><i></i>education</button>
+          <button class="cluster-link" type="button" data-fly="contact"><i></i>contact</button>
+        </div>
+      </div>
+      <div class="how-box"><b>How to explore:</b> drag to pan in any direction · scroll or pinch to zoom · click a node and the camera flies in with its story · click empty space or “overview” to pull back to the whole brain. The full CV is also written out below the graph, in plain text.</div>
+    </aside>
+
+    <div class="graph-frame" id="graphFrame">
+      <canvas id="graphCanvas" tabindex="0" role="application"
+        aria-label="Interactive graph of Marzouq's CV. Drag to pan, scroll or pinch to zoom, click or tap a node to zoom into it. Arrow keys pan, plus and minus zoom, Escape returns to the full graph."></canvas>
+
+      <div class="graph-tag" aria-hidden="true">
+        <div class="kicker">the brain · live graph</div>
+        <div class="hint">drag · scroll / pinch to zoom · tap a node</div>
+      </div>
+
+      <div class="node-panel" id="nodePanel" aria-live="polite">
+        <div class="np-kicker" id="npKicker">root · the whole graph</div>
+        <div id="npBody"></div>
+        <div class="np-meta" id="npMeta"></div>
+        <div class="np-row">
+          <a class="np-btn primary" id="npCta" href="#experience">see the work ↓</a>
+          <button class="np-btn" type="button" id="npHome">⤢ full graph</button>
+        </div>
+      </div>
+
+      <div class="graph-controls">
+        <button class="ctl-btn" type="button" id="gzOut" aria-label="Zoom out">−</button>
+        <button class="ctl-btn" type="button" id="gzIn" aria-label="Zoom in">+</button>
+        <button class="ctl-btn txt" type="button" id="gzHome" aria-label="Back to the full graph">⤢<span class="ctl-txt">&nbsp;overview</span></button>
+        <a class="ctl-btn txt" href="#about" aria-label="Scroll down to the full CV in text"><span class="ctl-txt">CV&nbsp;</span>↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <!-- ================= STATS + ABOUT ================= -->
+  <section id="about" class="rv-zone" style="margin-top:56px">
+    <div class="stats" id="stats">
+      <div class="stat rv"><div class="num"><span class="count" data-to="1844">1,844</span></div><div class="lbl">total contributions on GitHub</div></div>
+      <div class="stat rv d1"><div class="num"><span class="count" data-to="1063">1,063</span></div><div class="lbl">contributions in the last year</div></div>
+      <div class="stat rv d2"><div class="num"><span class="count" data-to="12">12</span></div><div class="lbl">longest streak · days</div></div>
+      <div class="stat rv d3"><div class="num"><span class="count" data-to="5">5</span></div><div class="lbl">engineers on my team</div></div>
+    </div>
+    <div class="sec-head" style="margin-top:56px"><h2>hey, you found me</h2><div class="rule"></div></div>
+    <div class="about-card rv rv-z">
+      <p>I'm <strong>marzouq</strong> — backend lead at <strong><a href="https://dinenorder.qa" target="_blank" rel="noopener">DineNorder</a></strong>. I lead a team of 5 building a multi-tenant SaaS platform for restaurants: orders, inventory, bookings, payments, and the APIs restaurants run on every day.</p>
+      <p>Before that: auctions and emission trading at Qatar University, shops going online at Seeds / QSTP, and an encrypted file-transfer device I built on a Raspberry Pi.</p>
+      <p>My thing is the backend that has to be right: data models that survive growth, async pipelines, and production systems you can actually observe — not demos.</p>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section id="experience" class="rv-zone">
+    <div class="sec-head"><h2>experience</h2><div class="rule"></div></div>
+    <p class="sec-sub">Where I've worked — and what actually shipped.</p>
+    <div class="timeline">
+
+      <article class="job rv rv-l"><div class="job-card">
+        <div class="job-top"><h3>Backend Team Lead — <span class="co">DineNorder</span></h3><span class="when">Sep 2025 — Present</span></div>
+        <p class="where">Doha, Qatar · multi-tenant SaaS for restaurants</p>
+        <ul>
+          <li>Lead backend engineering across a multi-tenant SaaS platform, managing a team of 5 — translating business requirements into technical specs and aligning delivery with product and C-level stakeholders.</li>
+          <li>Designed and built the restaurant management backend (FastAPI, PostgreSQL, SQLAlchemy async) covering RBAC, order workflows, inventory, bookings, payments, and customer-facing APIs across 60+ relational tables.</li>
+          <li>Production operations: async processing with Celery, Redis caching, Docker environments, observability with Sentry, Prometheus and Grafana, JWT security and CI quality checks.</li>
+        </ul>
+        <div class="links"><a class="mini-link" href="https://dinenorder.qa" target="_blank" rel="noopener">dinenorder.qa ↗</a></div>
+      </div></article>
+
+      <article class="job rv rv-r"><div class="job-card">
+        <div class="job-top"><h3>Backend Engineer / Research Assistant — <span class="co">Qatar University</span></h3><span class="when">Apr 2025 — Feb 2026</span></div>
+        <p class="where">Doha, Qatar · Emission Trading System (ETS)</p>
+        <ul>
+          <li>Ran the backend of an emission trading system (FastAPI, PostgreSQL, Redis) — authentication, auction flows, and asynchronous bid processing.</li>
+          <li>Built and maintained RESTful microservices with S3 integration, email workflows, business-logic validation, and background workers for async processing.</li>
+        </ul>
+        <div class="links"><a class="mini-link" href="https://ets-gcc.org/" target="_blank" rel="noopener">ets-gcc.org — the ETS platform ↗</a></div>
+      </div></article>
+
+      <article class="job rv rv-l"><div class="job-card">
+        <div class="job-top"><h3>Backend Engineer — <span class="co">Seeds · QSTP</span></h3><span class="when">Nov 2024 — Apr 2025</span></div>
+        <p class="where">Doha, Qatar</p>
+        <ul>
+          <li>Built RESTful backend services with FastAPI and PostgreSQL, focused on modular API design and data modeling.</li>
+          <li>Containerized and deployed with Docker and NGINX on AWS EC2, with CI/CD pipelines across dev, staging, and production.</li>
+          <li>Managed AWS Route 53, EC2, RDS, S3, and IAM for secure, scalable infrastructure.</li>
+        </ul>
+      </div></article>
+
+      <article class="job rv rv-r"><div class="job-card">
+        <div class="job-top"><h3>Software Engineer — <span class="co">Freelance</span></h3><span class="when">Dec 2023 — Present</span></div>
+        <p class="where">Remote · Cairo, Egypt</p>
+        <ul>
+          <li>Designed RESTful APIs with Flask, improving service communication and cutting latency by 15%.</li>
+          <li>Built CI/CD pipelines with GitHub Actions, reducing deployment failures and improving release reliability.</li>
+          <li>Docker-based orchestration to streamline deployment and management of microservices.</li>
+        </ul>
+      </div></article>
+
+      <article class="job rv rv-l"><div class="job-card">
+        <div class="job-top"><h3>Cyber Security Trainer — <span class="co">National Cyber Security Agency · Ibtechar</span></h3><span class="when">Jul 2024 — Sep 2024</span></div>
+        <p class="where">Doha, Qatar</p>
+        <ul>
+          <li>Delivered cybersecurity workshops and hands-on training sessions for students.</li>
+          <li>Mentored participants with structured technical guidance, improving engagement and retention.</li>
+        </ul>
+      </div></article>
+
+      <article class="job rv rv-r"><div class="job-card">
+        <div class="job-top"><h3>Cyber Security Trainer — <span class="co">Suhail Industrial Holding Group</span></h3><span class="when">Apr 2024 — Jun 2024</span></div>
+        <p class="where">Doha, Qatar</p>
+        <ul>
+          <li>Conducted network scans and identified vulnerabilities, reducing exposure and improving system security.</li>
+          <li>Optimized DNS configurations (SPF, DMARC, DNSSEC) to strengthen email security and reliability.</li>
+          <li>Worked with development teams to mitigate web security risks.</li>
+        </ul>
+      </div></article>
+
+      <article class="job rv rv-l"><div class="job-card">
+        <div class="job-top"><h3>IT / IS Assistant — <span class="co">FIFA World Cup Host Broadcast Service</span></h3><span class="when">Aug 2022 — Dec 2022</span></div>
+        <p class="where">Doha, Qatar</p>
+        <ul>
+          <li>Managed 2,000+ devices and 750+ laptops with high incident-resolution rates in a high-pressure live environment.</li>
+          <li>Built a staff location-based sign-in system, improving resource allocation efficiency.</li>
+        </ul>
+      </div></article>
+
+    </div>
+  </section>
+
+  <!-- ================= GITHUB ================= -->
+  <section id="github" class="rv-zone">
+    <div class="sec-head"><h2>github activity</h2><div class="rule"></div></div>
+    <p class="sec-sub">The real graph from <a href="https://github.com/xmarzouq" target="_blank" rel="noopener">github.com/xmarzouq</a> — snake included, it eats my contributions for a living.</p>
+    <div class="gh-panel rv rv-z">
+      <img class="snake-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3OTEgMTIzIiB3aWR0aD0iNzkxIiBoZWlnaHQ9IjEyMyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJjb250cmlidXRpb24gc25ha2UiPgogIDxzdHlsZT4KICAgIC5zbmFrZS1kcmF3IHsgc3Ryb2tlLWRhc2hhcnJheTogNDkxNjsgc3Ryb2tlLWRhc2hvZmZzZXQ6IDQ5MTY7IGFuaW1hdGlvbjogZHJhdyA3cyBlYXNlLW91dCBmb3J3YXJkczsgfQogICAgQGtleWZyYW1lcyBkcmF3IHsgdG8geyBzdHJva2UtZGFzaG9mZnNldDogMDsgfSB9CiAgPC9zdHlsZT4KICA8dGV4dCB4PSIxNS4wIiB5PSIxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZFN0I4QiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBVYnVudHUsIHNhbnMtc2VyaWYiPkRlYzwvdGV4dD48dGV4dCB4PSI3NS4wIiB5PSIxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZFN0I4QiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBVYnVudHUsIHNhbnMtc2VyaWYiPkphbjwvdGV4dD48dGV4dCB4PSIxNTAuMCIgeT0iMTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2RTdCOEIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIj5GZWI8L3RleHQ+PHRleHQgeD0iMjEwLjAiIHk9IjEyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNkU3QjhCIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIFVidW50dSwgc2Fucy1zZXJpZiI+TWFyPC90ZXh0Pjx0ZXh0IHg9IjI3MC4wIiB5PSIxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZFN0I4QiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBVYnVudHUsIHNhbnMtc2VyaWYiPkFwcjwvdGV4dD48dGV4dCB4PSIzMzAuMCIgeT0iMTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2RTdCOEIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIj5NYXk8L3RleHQ+PHRleHQgeD0iNDA1LjAiIHk9IjEyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNkU3QjhCIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIFVidW50dSwgc2Fucy1zZXJpZiI+SnVuPC90ZXh0Pjx0ZXh0IHg9IjQ2NS4wIiB5PSIxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZFN0I4QiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBVYnVudHUsIHNhbnMtc2VyaWYiPkp1bDwvdGV4dD48dGV4dCB4PSI1MjUuMCIgeT0iMTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2RTdCOEIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIj5BdWc8L3RleHQ+PHRleHQgeD0iNjAwLjAiIHk9IjEyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNkU3QjhCIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIFVidW50dSwgc2Fucy1zZXJpZiI+U2VwPC90ZXh0Pjx0ZXh0IHg9IjY2MC4wIiB5PSIxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZFN0I4QiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBVYnVudHUsIHNhbnMtc2VyaWYiPk9jdDwvdGV4dD48dGV4dCB4PSI3MzUuMCIgeT0iMTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2RTdCOEIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIj5Ob3Y8L3RleHQ+CiAgPHJlY3QgeD0iMCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxNSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIxNSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iMTUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxNSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIzMCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjMwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iMzAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIzMCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjMwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIzMCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI0NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQ1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iNDUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI0NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQ1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjYwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNjAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI2MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjYwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNjAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSI3NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9Ijc1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI3NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI5MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjkwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iOTAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI5MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjkwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iOTAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI5MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSIxMDUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIxMDUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIxMDUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIxMDUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIxMDUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIxMDUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxMDUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTIwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iMTIwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTIwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iMTIwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iMTIwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTIwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTIwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjEzNSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjEzNSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjEzNSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjEzNSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjEzNSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjEzNSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjEzNSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIxNTAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIxNTAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIxNTAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIxNTAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxNTAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSIxNTAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIxNTAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMTY1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjE4MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIxOTUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjEwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjIyNSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyNDAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMjU1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjI3MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIyODUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIyODUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzAwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iMzAwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzAwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzAwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzAwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iMzAwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzAwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjMxNSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjMxNSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjMxNSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjMxNSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjMxNSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjMxNSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjMxNSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIzMzAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSIzMzAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSIzMzAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIzMzAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIzMzAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSIzMzAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIzMzAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzQ1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iMzQ1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzQ1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzQ1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iMzQ1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzQ1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzQ1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjM2MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjM2MCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjM2MCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjM2MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjM2MCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjM2MCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjM2MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSIzNzUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSIzNzUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIzNzUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIzNzUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSIzNzUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIzNzUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSIzNzUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iMzkwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iMzkwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iMzkwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzkwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzkwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzkwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iMzkwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQwNSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQwNSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQwNSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQwNSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQwNSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQwNSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjQwNSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0MjAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI0MjAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI0MjAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0MjAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI0MjAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI0MjAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI0MjAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDM1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iNDM1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iNDM1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iNDM1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDM1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iNDM1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDM1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ1MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQ1MCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQ1MCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ1MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjQ1MCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjQ1MCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjQ1MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NjUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NjUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NjUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI0NjUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI0NjUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NjUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI0NjUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDgwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNDgwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNDgwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iNDgwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iNDgwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iNDgwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNDgwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ5NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ5NSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ5NSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjQ5NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjQ5NSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ5NSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjQ5NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1MTAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1MTAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1MTAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1MTAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1MTAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI1MTAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1MTAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTI1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTI1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNTI1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNTI1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iNTI1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTI1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTI1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU0MCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjU0MCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjU0MCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjU0MCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU0MCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjU0MCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU0MCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1NTUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1NTUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI1NTUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1NTUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1NTUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1NTUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI1NTUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+PHJlY3QgeD0iNTcwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNTcwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjU4NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2MDAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iNjE1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjE1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjYzMCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjYzMCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjYzMCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjYzMCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjYzMCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjYzMCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjYzMCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2NDUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2NDUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI2NDUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2NDUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSI2NDUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2NDUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2NDUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjYwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDU5NjY5Ii8+PHJlY3QgeD0iNjYwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iNjYwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMDY1RjQ2Ii8+PHJlY3QgeD0iNjYwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNjYwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjYwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNjYwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjY3NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzM0RDM5OSIvPjxyZWN0IHg9IjY3NSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjY3NSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjY3NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjY3NSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iI0E3RjNEMCIvPjxyZWN0IHg9IjY3NSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjY3NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2OTAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSI2OTAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI2OTAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI2OTAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI2OTAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2OTAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI2OTAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzA1IiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzA1IiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNzA1IiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzA1IiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzA1IiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMzREMzk5Ii8+PHJlY3QgeD0iNzA1IiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzA1IiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjcyMCIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjcyMCIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjcyMCIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA2NUY0NiIvPjxyZWN0IHg9IjcyMCIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9IjcyMCIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjcyMCIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzA1OTY2OSIvPjxyZWN0IHg9IjcyMCIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3MzUiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI3MzUiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI3MzUiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI3MzUiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3MzUiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNjVGNDYiLz48cmVjdCB4PSI3MzUiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3MzUiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSIyMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSIzNyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSI1MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSI2NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSI4MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSI5NyIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjMUUyQTI0Ii8+PHJlY3QgeD0iNzUwIiB5PSIxMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iMjIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iMzciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iNTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iNjciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iODIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iOTciIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgcng9IjIuNSIgZmlsbD0iIzFFMkEyNCIvPjxyZWN0IHg9Ijc2NSIgeT0iMTEyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI3ODAiIHk9IjIyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiNBN0YzRDAiLz48cmVjdCB4PSI3ODAiIHk9IjM3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3ODAiIHk9IjUyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMwNTk2NjkiLz48cmVjdCB4PSI3ODAiIHk9IjY3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMzNEQzOTkiLz48cmVjdCB4PSI3ODAiIHk9IjgyIiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3ODAiIHk9Ijk3IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIyLjUiIGZpbGw9IiMxRTJBMjQiLz48cmVjdCB4PSI3ODAiIHk9IjExMiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiByeD0iMi41IiBmaWxsPSIjQTdGM0QwIi8+CiAgPHBhdGggZD0iTSA1LjUgMjcuNSBDIDUuNSAzMC4wIDUuNSAzNy41IDUuNSA0Mi41IEMgNS41IDQ3LjUgNS41IDUyLjUgNS41IDU3LjUgQyA1LjUgNjIuNSA1LjUgNjcuNSA1LjUgNzIuNSBDIDUuNSA3Ny41IDMuMCA5MC4wIDUuNSA4Ny41IEMgOC4wIDg1LjAgMTguMCA1Ny41IDIwLjUgNTcuNSBDIDIzLjAgNTcuNSAxOC4wIDkwLjAgMjAuNSA4Ny41IEMgMjMuMCA4NS4wIDMzLjAgNDUuMCAzNS41IDQyLjUgQyAzOC4wIDQwLjAgMzUuNSA2Mi41IDM1LjUgNzIuNSBDIDM1LjUgODIuNSAzNS41IDk1LjAgMzUuNSAxMDIuNSBDIDM1LjUgMTEwLjAgMzMuMCAxMzAuMCAzNS41IDExNy41IEMgMzguMCAxMDUuMCA0OC4wIDQwLjAgNTAuNSAyNy41IEMgNTMuMCAxNS4wIDUwLjUgMzcuNSA1MC41IDQyLjUgQyA1MC41IDQ3LjUgNTAuNSA1Mi41IDUwLjUgNTcuNSBDIDUwLjUgNjIuNSA0OC4wIDc3LjUgNTAuNSA3Mi41IEMgNTMuMCA2Ny41IDYzLjAgMzIuNSA2NS41IDI3LjUgQyA2OC4wIDIyLjUgNjUuNSAzNy41IDY1LjUgNDIuNSBDIDY1LjUgNDcuNSA2NS41IDUyLjUgNjUuNSA1Ny41IEMgNjUuNSA2Mi41IDY1LjUgNjcuNSA2NS41IDcyLjUgQyA2NS41IDc3LjUgNjUuNSA4MC4wIDY1LjUgODcuNSBDIDY1LjUgOTUuMCA2My4wIDEyNy41IDY1LjUgMTE3LjUgQyA2OC4wIDEwNy41IDc4LjAgMzcuNSA4MC41IDI3LjUgQyA4My4wIDE3LjUgNzguMCA1Ny41IDgwLjUgNTcuNSBDIDgzLjAgNTcuNSA5My4wIDMwLjAgOTUuNSAyNy41IEMgOTguMCAyNS4wIDk1LjUgMzcuNSA5NS41IDQyLjUgQyA5NS41IDQ3LjUgOTUuNSA1Mi41IDk1LjUgNTcuNSBDIDk1LjUgNjIuNSA5NS41IDY3LjUgOTUuNSA3Mi41IEMgOTUuNSA3Ny41IDk1LjUgODIuNSA5NS41IDg3LjUgQyA5NS41IDkyLjUgOTUuNSA5Ny41IDk1LjUgMTAyLjUgQyA5NS41IDEwNy41IDkzLjAgMTMwLjAgOTUuNSAxMTcuNSBDIDk4LjAgMTA1LjAgMTA4LjAgNDAuMCAxMTAuNSAyNy41IEMgMTEzLjAgMTUuMCAxMTAuNSAzNy41IDExMC41IDQyLjUgQyAxMTAuNSA0Ny41IDExMC41IDUyLjUgMTEwLjUgNTcuNSBDIDExMC41IDYyLjUgMTEwLjUgNjcuNSAxMTAuNSA3Mi41IEMgMTEwLjUgNzcuNSAxMDguMCA5NS4wIDExMC41IDg3LjUgQyAxMTMuMCA4MC4wIDEyMy4wIDMyLjUgMTI1LjUgMjcuNSBDIDEyOC4wIDIyLjUgMTI1LjUgNTAuMCAxMjUuNSA1Ny41IEMgMTI1LjUgNjUuMCAxMjMuMCA3NS4wIDEyNS41IDcyLjUgQyAxMjguMCA3MC4wIDEzOC4wIDQ1LjAgMTQwLjUgNDIuNSBDIDE0My4wIDQwLjAgMTQwLjUgNTIuNSAxNDAuNSA1Ny41IEMgMTQwLjUgNjIuNSAxNDAuNSA2Mi41IDE0MC41IDcyLjUgQyAxNDAuNSA4Mi41IDEzOC4wIDEyNS4wIDE0MC41IDExNy41IEMgMTQzLjAgMTEwLjAgMTUzLjAgNDAuMCAxNTUuNSAyNy41IEMgMTU4LjAgMTUuMCAxNTUuNSAzNy41IDE1NS41IDQyLjUgQyAxNTUuNSA0Ny41IDE1NS41IDUwLjAgMTU1LjUgNTcuNSBDIDE1NS41IDY1LjAgMTU1LjUgODAuMCAxNTUuNSA4Ny41IEMgMTU1LjUgOTUuMCAxMzMuMCAxMDIuNSAxNTUuNSAxMDIuNSBDIDE3OC4wIDEwMi41IDI2NS41IDEwMC4wIDI5MC41IDg3LjUgQyAzMTUuNSA3NS4wIDMwMy4wIDM1LjAgMzA1LjUgMjcuNSBDIDMwOC4wIDIwLjAgMzA1LjUgMzcuNSAzMDUuNSA0Mi41IEMgMzA1LjUgNDcuNSAzMDUuNSA1Mi41IDMwNS41IDU3LjUgQyAzMDUuNSA2Mi41IDMwNS41IDY3LjUgMzA1LjUgNzIuNSBDIDMwNS41IDc3LjUgMzA1LjUgODAuMCAzMDUuNSA4Ny41IEMgMzA1LjUgOTUuMCAzMDMuMCAxMjcuNSAzMDUuNSAxMTcuNSBDIDMwOC4wIDEwNy41IDMxOC4wIDM3LjUgMzIwLjUgMjcuNSBDIDMyMy4wIDE3LjUgMzIwLjUgNTAuMCAzMjAuNSA1Ny41IEMgMzIwLjUgNjUuMCAzMjAuNSA2Ny41IDMyMC41IDcyLjUgQyAzMjAuNSA3Ny41IDMyMC41IDgwLjAgMzIwLjUgODcuNSBDIDMyMC41IDk1LjAgMzE4LjAgMTI3LjUgMzIwLjUgMTE3LjUgQyAzMjMuMCAxMDcuNSAzMzMuMCA0MC4wIDMzNS41IDI3LjUgQyAzMzguMCAxNS4wIDMzNS41IDM3LjUgMzM1LjUgNDIuNSBDIDMzNS41IDQ3LjUgMzM1LjUgNTIuNSAzMzUuNSA1Ny41IEMgMzM1LjUgNjIuNSAzMzUuNSA2Ny41IDMzNS41IDcyLjUgQyAzMzUuNSA3Ny41IDMzMy4wIDk1LjAgMzM1LjUgODcuNSBDIDMzOC4wIDgwLjAgMzQ4LjAgMzUuMCAzNTAuNSAyNy41IEMgMzUzLjAgMjAuMCAzNTAuNSAzNy41IDM1MC41IDQyLjUgQyAzNTAuNSA0Ny41IDM1MC41IDUyLjUgMzUwLjUgNTcuNSBDIDM1MC41IDYyLjUgMzUwLjUgNjcuNSAzNTAuNSA3Mi41IEMgMzUwLjUgNzcuNSAzNDguMCA5Mi41IDM1MC41IDg3LjUgQyAzNTMuMCA4Mi41IDM2My4wIDQ3LjUgMzY1LjUgNDIuNSBDIDM2OC4wIDM3LjUgMzY1LjUgNTIuNSAzNjUuNSA1Ny41IEMgMzY1LjUgNjIuNSAzNjUuNSA2Ny41IDM2NS41IDcyLjUgQyAzNjUuNSA3Ny41IDM2NS41IDgyLjUgMzY1LjUgODcuNSBDIDM2NS41IDkyLjUgMzY1LjUgOTcuNSAzNjUuNSAxMDIuNSBDIDM2NS41IDEwNy41IDM2My4wIDEzMC4wIDM2NS41IDExNy41IEMgMzY4LjAgMTA1LjAgMzc4LjAgNDAuMCAzODAuNSAyNy41IEMgMzgzLjAgMTUuMCAzODAuNSAzNy41IDM4MC41IDQyLjUgQyAzODAuNSA0Ny41IDM4MC41IDUyLjUgMzgwLjUgNTcuNSBDIDM4MC41IDYyLjUgMzgwLjUgNjIuNSAzODAuNSA3Mi41IEMgMzgwLjUgODIuNSAzNzguMCAxMjUuMCAzODAuNSAxMTcuNSBDIDM4My4wIDExMC4wIDM5My4wIDQwLjAgMzk1LjUgMjcuNSBDIDM5OC4wIDE1LjAgMzkzLjAgNDIuNSAzOTUuNSA0Mi41IEMgMzk4LjAgNDIuNSA0MDguMCAyNy41IDQxMC41IDI3LjUgQyA0MTMuMCAyNy41IDQxMC41IDM3LjUgNDEwLjUgNDIuNSBDIDQxMC41IDQ3LjUgNDEwLjUgNTIuNSA0MTAuNSA1Ny41IEMgNDEwLjUgNjIuNSA0MTAuNSA2Ny41IDQxMC41IDcyLjUgQyA0MTAuNSA3Ny41IDQxMC41IDgyLjUgNDEwLjUgODcuNSBDIDQxMC41IDkyLjUgNDA4LjAgMTEyLjUgNDEwLjUgMTAyLjUgQyA0MTMuMCA5Mi41IDQyMy4wIDM3LjUgNDI1LjUgMjcuNSBDIDQyOC4wIDE3LjUgNDI1LjUgMzUuMCA0MjUuNSA0Mi41IEMgNDI1LjUgNTAuMCA0MjUuNSA2NS4wIDQyNS41IDcyLjUgQyA0MjUuNSA4MC4wIDQyNS41IDgyLjUgNDI1LjUgODcuNSBDIDQyNS41IDkyLjUgNDIzLjAgMTEyLjUgNDI1LjUgMTAyLjUgQyA0MjguMCA5Mi41IDQzOC4wIDM3LjUgNDQwLjUgMjcuNSBDIDQ0My4wIDE3LjUgNDQwLjUgMzcuNSA0NDAuNSA0Mi41IEMgNDQwLjUgNDcuNSA0NDAuNSA1MC4wIDQ0MC41IDU3LjUgQyA0NDAuNSA2NS4wIDQzOC4wIDkyLjUgNDQwLjUgODcuNSBDIDQ0My4wIDgyLjUgNDUzLjAgMzUuMCA0NTUuNSAyNy41IEMgNDU4LjAgMjAuMCA0NTUuNSAzNS4wIDQ1NS41IDQyLjUgQyA0NTUuNSA1MC4wIDQ1NS41IDY1LjAgNDU1LjUgNzIuNSBDIDQ1NS41IDgwLjAgNDU1LjUgODIuNSA0NTUuNSA4Ny41IEMgNDU1LjUgOTIuNSA0NTMuMCAxMDcuNSA0NTUuNSAxMDIuNSBDIDQ1OC4wIDk3LjUgNDY4LjAgNjIuNSA0NzAuNSA1Ny41IEMgNDczLjAgNTIuNSA0NjguMCA3Ny41IDQ3MC41IDcyLjUgQyA0NzMuMCA2Ny41IDQ4My4wIDMyLjUgNDg1LjUgMjcuNSBDIDQ4OC4wIDIyLjUgNDg1LjUgMzcuNSA0ODUuNSA0Mi41IEMgNDg1LjUgNDcuNSA0ODUuNSA1Mi41IDQ4NS41IDU3LjUgQyA0ODUuNSA2Mi41IDQ4NS41IDY3LjUgNDg1LjUgNzIuNSBDIDQ4NS41IDc3LjUgNDgzLjAgOTAuMCA0ODUuNSA4Ny41IEMgNDg4LjAgODUuMCA0OTguMCA2MC4wIDUwMC41IDU3LjUgQyA1MDMuMCA1NS4wIDUwMC41IDYyLjUgNTAwLjUgNzIuNSBDIDUwMC41IDgyLjUgNDk4LjAgMTI1LjAgNTAwLjUgMTE3LjUgQyA1MDMuMCAxMTAuMCA1MTMuMCA0MC4wIDUxNS41IDI3LjUgQyA1MTguMCAxNS4wIDUxNS41IDM1LjAgNTE1LjUgNDIuNSBDIDUxNS41IDUwLjAgNTE1LjUgNjUuMCA1MTUuNSA3Mi41IEMgNTE1LjUgODAuMCA1MTMuMCA5Mi41IDUxNS41IDg3LjUgQyA1MTguMCA4Mi41IDUyOC4wIDQ3LjUgNTMwLjUgNDIuNSBDIDUzMy4wIDM3LjUgNTMwLjUgNTIuNSA1MzAuNSA1Ny41IEMgNTMwLjUgNjIuNSA1MjguMCA3Ny41IDUzMC41IDcyLjUgQyA1MzMuMCA2Ny41IDU0My4wIDMyLjUgNTQ1LjUgMjcuNSBDIDU0OC4wIDIyLjUgNTQ1LjUgMzcuNSA1NDUuNSA0Mi41IEMgNTQ1LjUgNDcuNSA1NDUuNSA1MC4wIDU0NS41IDU3LjUgQyA1NDUuNSA2NS4wIDU0My4wIDkyLjUgNTQ1LjUgODcuNSBDIDU0OC4wIDgyLjUgNTU4LjAgMzUuMCA1NjAuNSAyNy41IEMgNTYzLjAgMjAuMCA1NTguMCA0MC4wIDU2MC41IDQyLjUgQyA1NjMuMCA0NS4wIDU2OC4wIDMwLjAgNTc1LjUgNDIuNSBDIDU4My4wIDU1LjAgNTk1LjUgMTIwLjAgNjA1LjUgMTE3LjUgQyA2MTUuNSAxMTUuMCA2MzAuNSAzMi41IDYzNS41IDI3LjUgQyA2NDAuNSAyMi41IDYzMy4wIDg1LjAgNjM1LjUgODcuNSBDIDYzOC4wIDkwLjAgNjQ4LjAgNDUuMCA2NTAuNSA0Mi41IEMgNjUzLjAgNDAuMCA2NDguMCA3NS4wIDY1MC41IDcyLjUgQyA2NTMuMCA3MC4wIDY2My4wIDMyLjUgNjY1LjUgMjcuNSBDIDY2OC4wIDIyLjUgNjY1LjUgMzcuNSA2NjUuNSA0Mi41IEMgNjY1LjUgNDcuNSA2NjUuNSA1Mi41IDY2NS41IDU3LjUgQyA2NjUuNSA2Mi41IDY2NS41IDYyLjUgNjY1LjUgNzIuNSBDIDY2NS41IDgyLjUgNjYzLjAgMTI1LjAgNjY1LjUgMTE3LjUgQyA2NjguMCAxMTAuMCA2NzguMCAzMi41IDY4MC41IDI3LjUgQyA2ODMuMCAyMi41IDY3OC4wIDg3LjUgNjgwLjUgODcuNSBDIDY4My4wIDg3LjUgNjkzLjAgMzUuMCA2OTUuNSAyNy41IEMgNjk4LjAgMjAuMCA2OTUuNSAzNy41IDY5NS41IDQyLjUgQyA2OTUuNSA0Ny41IDY5NS41IDUyLjUgNjk1LjUgNTcuNSBDIDY5NS41IDYyLjUgNjkzLjAgNzUuMCA2OTUuNSA3Mi41IEMgNjk4LjAgNzAuMCA3MDguMCA0MC4wIDcxMC41IDQyLjUgQyA3MTMuMCA0NS4wIDcwOC4wIDg3LjUgNzEwLjUgODcuNSBDIDcxMy4wIDg3LjUgNzIzLjAgNDcuNSA3MjUuNSA0Mi41IEMgNzI4LjAgMzcuNSA3MjUuNSA1MC4wIDcyNS41IDU3LjUgQyA3MjUuNSA2NS4wIDcyNS41IDgwLjAgNzI1LjUgODcuNSBDIDcyNS41IDk1LjAgNzIzLjAgMTEyLjUgNzI1LjUgMTAyLjUgQyA3MjguMCA5Mi41IDczOC4wIDM3LjUgNzQwLjUgMjcuNSBDIDc0My4wIDE3LjUgNzQwLjUgMzcuNSA3NDAuNSA0Mi41IEMgNzQwLjUgNDcuNSA3NDAuNSA1MC4wIDc0MC41IDU3LjUgQyA3NDAuNSA2NS4wIDczNS41IDc3LjUgNzQwLjUgODcuNSBDIDc0NS41IDk3LjUgNzYzLjAgMTI3LjUgNzcwLjUgMTE3LjUgQyA3NzguMCAxMDcuNSA3ODMuMCAzNy41IDc4NS41IDI3LjUgQyA3ODguMCAxNy41IDc4NS41IDUwLjAgNzg1LjUgNTcuNSBDIDc4NS41IDY1LjAgNzg1LjUgNjIuNSA3ODUuNSA3Mi41IEMgNzg1LjUgODIuNSA3ODUuNSAxMTAuMCA3ODUuNSAxMTcuNSAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLW9wYWNpdHk9IjAuMTgiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGNsYXNzPSJzbmFrZS1kcmF3IiBkPSJNIDUuNSAyNy41IEMgNS41IDMwLjAgNS41IDM3LjUgNS41IDQyLjUgQyA1LjUgNDcuNSA1LjUgNTIuNSA1LjUgNTcuNSBDIDUuNSA2Mi41IDUuNSA2Ny41IDUuNSA3Mi41IEMgNS41IDc3LjUgMy4wIDkwLjAgNS41IDg3LjUgQyA4LjAgODUuMCAxOC4wIDU3LjUgMjAuNSA1Ny41IEMgMjMuMCA1Ny41IDE4LjAgOTAuMCAyMC41IDg3LjUgQyAyMy4wIDg1LjAgMzMuMCA0NS4wIDM1LjUgNDIuNSBDIDM4LjAgNDAuMCAzNS41IDYyLjUgMzUuNSA3Mi41IEMgMzUuNSA4Mi41IDM1LjUgOTUuMCAzNS41IDEwMi41IEMgMzUuNSAxMTAuMCAzMy4wIDEzMC4wIDM1LjUgMTE3LjUgQyAzOC4wIDEwNS4wIDQ4LjAgNDAuMCA1MC41IDI3LjUgQyA1My4wIDE1LjAgNTAuNSAzNy41IDUwLjUgNDIuNSBDIDUwLjUgNDcuNSA1MC41IDUyLjUgNTAuNSA1Ny41IEMgNTAuNSA2Mi41IDQ4LjAgNzcuNSA1MC41IDcyLjUgQyA1My4wIDY3LjUgNjMuMCAzMi41IDY1LjUgMjcuNSBDIDY4LjAgMjIuNSA2NS41IDM3LjUgNjUuNSA0Mi41IEMgNjUuNSA0Ny41IDY1LjUgNTIuNSA2NS41IDU3LjUgQyA2NS41IDYyLjUgNjUuNSA2Ny41IDY1LjUgNzIuNSBDIDY1LjUgNzcuNSA2NS41IDgwLjAgNjUuNSA4Ny41IEMgNjUuNSA5NS4wIDYzLjAgMTI3LjUgNjUuNSAxMTcuNSBDIDY4LjAgMTA3LjUgNzguMCAzNy41IDgwLjUgMjcuNSBDIDgzLjAgMTcuNSA3OC4wIDU3LjUgODAuNSA1Ny41IEMgODMuMCA1Ny41IDkzLjAgMzAuMCA5NS41IDI3LjUgQyA5OC4wIDI1LjAgOTUuNSAzNy41IDk1LjUgNDIuNSBDIDk1LjUgNDcuNSA5NS41IDUyLjUgOTUuNSA1Ny41IEMgOTUuNSA2Mi41IDk1LjUgNjcuNSA5NS41IDcyLjUgQyA5NS41IDc3LjUgOTUuNSA4Mi41IDk1LjUgODcuNSBDIDk1LjUgOTIuNSA5NS41IDk3LjUgOTUuNSAxMDIuNSBDIDk1LjUgMTA3LjUgOTMuMCAxMzAuMCA5NS41IDExNy41IEMgOTguMCAxMDUuMCAxMDguMCA0MC4wIDExMC41IDI3LjUgQyAxMTMuMCAxNS4wIDExMC41IDM3LjUgMTEwLjUgNDIuNSBDIDExMC41IDQ3LjUgMTEwLjUgNTIuNSAxMTAuNSA1Ny41IEMgMTEwLjUgNjIuNSAxMTAuNSA2Ny41IDExMC41IDcyLjUgQyAxMTAuNSA3Ny41IDEwOC4wIDk1LjAgMTEwLjUgODcuNSBDIDExMy4wIDgwLjAgMTIzLjAgMzIuNSAxMjUuNSAyNy41IEMgMTI4LjAgMjIuNSAxMjUuNSA1MC4wIDEyNS41IDU3LjUgQyAxMjUuNSA2NS4wIDEyMy4wIDc1LjAgMTI1LjUgNzIuNSBDIDEyOC4wIDcwLjAgMTM4LjAgNDUuMCAxNDAuNSA0Mi41IEMgMTQzLjAgNDAuMCAxNDAuNSA1Mi41IDE0MC41IDU3LjUgQyAxNDAuNSA2Mi41IDE0MC41IDYyLjUgMTQwLjUgNzIuNSBDIDE0MC41IDgyLjUgMTM4LjAgMTI1LjAgMTQwLjUgMTE3LjUgQyAxNDMuMCAxMTAuMCAxNTMuMCA0MC4wIDE1NS41IDI3LjUgQyAxNTguMCAxNS4wIDE1NS41IDM3LjUgMTU1LjUgNDIuNSBDIDE1NS41IDQ3LjUgMTU1LjUgNTAuMCAxNTUuNSA1Ny41IEMgMTU1LjUgNjUuMCAxNTUuNSA4MC4wIDE1NS41IDg3LjUgQyAxNTUuNSA5NS4wIDEzMy4wIDEwMi41IDE1NS41IDEwMi41IEMgMTc4LjAgMTAyLjUgMjY1LjUgMTAwLjAgMjkwLjUgODcuNSBDIDMxNS41IDc1LjAgMzAzLjAgMzUuMCAzMDUuNSAyNy41IEMgMzA4LjAgMjAuMCAzMDUuNSAzNy41IDMwNS41IDQyLjUgQyAzMDUuNSA0Ny41IDMwNS41IDUyLjUgMzA1LjUgNTcuNSBDIDMwNS41IDYyLjUgMzA1LjUgNjcuNSAzMDUuNSA3Mi41IEMgMzA1LjUgNzcuNSAzMDUuNSA4MC4wIDMwNS41IDg3LjUgQyAzMDUuNSA5NS4wIDMwMy4wIDEyNy41IDMwNS41IDExNy41IEMgMzA4LjAgMTA3LjUgMzE4LjAgMzcuNSAzMjAuNSAyNy41IEMgMzIzLjAgMTcuNSAzMjAuNSA1MC4wIDMyMC41IDU3LjUgQyAzMjAuNSA2NS4wIDMyMC41IDY3LjUgMzIwLjUgNzIuNSBDIDMyMC41IDc3LjUgMzIwLjUgODAuMCAzMjAuNSA4Ny41IEMgMzIwLjUgOTUuMCAzMTguMCAxMjcuNSAzMjAuNSAxMTcuNSBDIDMyMy4wIDEwNy41IDMzMy4wIDQwLjAgMzM1LjUgMjcuNSBDIDMzOC4wIDE1LjAgMzM1LjUgMzcuNSAzMzUuNSA0Mi41IEMgMzM1LjUgNDcuNSAzMzUuNSA1Mi41IDMzNS41IDU3LjUgQyAzMzUuNSA2Mi41IDMzNS41IDY3LjUgMzM1LjUgNzIuNSBDIDMzNS41IDc3LjUgMzMzLjAgOTUuMCAzMzUuNSA4Ny41IEMgMzM4LjAgODAuMCAzNDguMCAzNS4wIDM1MC41IDI3LjUgQyAzNTMuMCAyMC4wIDM1MC41IDM3LjUgMzUwLjUgNDIuNSBDIDM1MC41IDQ3LjUgMzUwLjUgNTIuNSAzNTAuNSA1Ny41IEMgMzUwLjUgNjIuNSAzNTAuNSA2Ny41IDM1MC41IDcyLjUgQyAzNTAuNSA3Ny41IDM0OC4wIDkyLjUgMzUwLjUgODcuNSBDIDM1My4wIDgyLjUgMzYzLjAgNDcuNSAzNjUuNSA0Mi41IEMgMzY4LjAgMzcuNSAzNjUuNSA1Mi41IDM2NS41IDU3LjUgQyAzNjUuNSA2Mi41IDM2NS41IDY3LjUgMzY1LjUgNzIuNSBDIDM2NS41IDc3LjUgMzY1LjUgODIuNSAzNjUuNSA4Ny41IEMgMzY1LjUgOTIuNSAzNjUuNSA5Ny41IDM2NS41IDEwMi41IEMgMzY1LjUgMTA3LjUgMzYzLjAgMTMwLjAgMzY1LjUgMTE3LjUgQyAzNjguMCAxMDUuMCAzNzguMCA0MC4wIDM4MC41IDI3LjUgQyAzODMuMCAxNS4wIDM4MC41IDM3LjUgMzgwLjUgNDIuNSBDIDM4MC41IDQ3LjUgMzgwLjUgNTIuNSAzODAuNSA1Ny41IEMgMzgwLjUgNjIuNSAzODAuNSA2Mi41IDM4MC41IDcyLjUgQyAzODAuNSA4Mi41IDM3OC4wIDEyNS4wIDM4MC41IDExNy41IEMgMzgzLjAgMTEwLjAgMzkzLjAgNDAuMCAzOTUuNSAyNy41IEMgMzk4LjAgMTUuMCAzOTMuMCA0Mi41IDM5NS41IDQyLjUgQyAzOTguMCA0Mi41IDQwOC4wIDI3LjUgNDEwLjUgMjcuNSBDIDQxMy4wIDI3LjUgNDEwLjUgMzcuNSA0MTAuNSA0Mi41IEMgNDEwLjUgNDcuNSA0MTAuNSA1Mi41IDQxMC41IDU3LjUgQyA0MTAuNSA2Mi41IDQxMC41IDY3LjUgNDEwLjUgNzIuNSBDIDQxMC41IDc3LjUgNDEwLjUgODIuNSA0MTAuNSA4Ny41IEMgNDEwLjUgOTIuNSA0MDguMCAxMTIuNSA0MTAuNSAxMDIuNSBDIDQxMy4wIDkyLjUgNDIzLjAgMzcuNSA0MjUuNSAyNy41IEMgNDI4LjAgMTcuNSA0MjUuNSAzNS4wIDQyNS41IDQyLjUgQyA0MjUuNSA1MC4wIDQyNS41IDY1LjAgNDI1LjUgNzIuNSBDIDQyNS41IDgwLjAgNDI1LjUgODIuNSA0MjUuNSA4Ny41IEMgNDI1LjUgOTIuNSA0MjMuMCAxMTIuNSA0MjUuNSAxMDIuNSBDIDQyOC4wIDkyLjUgNDM4LjAgMzcuNSA0NDAuNSAyNy41IEMgNDQzLjAgMTcuNSA0NDAuNSAzNy41IDQ0MC41IDQyLjUgQyA0NDAuNSA0Ny41IDQ0MC41IDUwLjAgNDQwLjUgNTcuNSBDIDQ0MC41IDY1LjAgNDM4LjAgOTIuNSA0NDAuNSA4Ny41IEMgNDQzLjAgODIuNSA0NTMuMCAzNS4wIDQ1NS41IDI3LjUgQyA0NTguMCAyMC4wIDQ1NS41IDM1LjAgNDU1LjUgNDIuNSBDIDQ1NS41IDUwLjAgNDU1LjUgNjUuMCA0NTUuNSA3Mi41IEMgNDU1LjUgODAuMCA0NTUuNSA4Mi41IDQ1NS41IDg3LjUgQyA0NTUuNSA5Mi41IDQ1My4wIDEwNy41IDQ1NS41IDEwMi41IEMgNDU4LjAgOTcuNSA0NjguMCA2Mi41IDQ3MC41IDU3LjUgQyA0NzMuMCA1Mi41IDQ2OC4wIDc3LjUgNDcwLjUgNzIuNSBDIDQ3My4wIDY3LjUgNDgzLjAgMzIuNSA0ODUuNSAyNy41IEMgNDg4LjAgMjIuNSA0ODUuNSAzNy41IDQ4NS41IDQyLjUgQyA0ODUuNSA0Ny41IDQ4NS41IDUyLjUgNDg1LjUgNTcuNSBDIDQ4NS41IDYyLjUgNDg1LjUgNjcuNSA0ODUuNSA3Mi41IEMgNDg1LjUgNzcuNSA0ODMuMCA5MC4wIDQ4NS41IDg3LjUgQyA0ODguMCA4NS4wIDQ5OC4wIDYwLjAgNTAwLjUgNTcuNSBDIDUwMy4wIDU1LjAgNTAwLjUgNjIuNSA1MDAuNSA3Mi41IEMgNTAwLjUgODIuNSA0OTguMCAxMjUuMCA1MDAuNSAxMTcuNSBDIDUwMy4wIDExMC4wIDUxMy4wIDQwLjAgNTE1LjUgMjcuNSBDIDUxOC4wIDE1LjAgNTE1LjUgMzUuMCA1MTUuNSA0Mi41IEMgNTE1LjUgNTAuMCA1MTUuNSA2NS4wIDUxNS41IDcyLjUgQyA1MTUuNSA4MC4wIDUxMy4wIDkyLjUgNTE1LjUgODcuNSBDIDUxOC4wIDgyLjUgNTI4LjAgNDcuNSA1MzAuNSA0Mi41IEMgNTMzLjAgMzcuNSA1MzAuNSA1Mi41IDUzMC41IDU3LjUgQyA1MzAuNSA2Mi41IDUyOC4wIDc3LjUgNTMwLjUgNzIuNSBDIDUzMy4wIDY3LjUgNTQzLjAgMzIuNSA1NDUuNSAyNy41IEMgNTQ4LjAgMjIuNSA1NDUuNSAzNy41IDU0NS41IDQyLjUgQyA1NDUuNSA0Ny41IDU0NS41IDUwLjAgNTQ1LjUgNTcuNSBDIDU0NS41IDY1LjAgNTQzLjAgOTIuNSA1NDUuNSA4Ny41IEMgNTQ4LjAgODIuNSA1NTguMCAzNS4wIDU2MC41IDI3LjUgQyA1NjMuMCAyMC4wIDU1OC4wIDQwLjAgNTYwLjUgNDIuNSBDIDU2My4wIDQ1LjAgNTY4LjAgMzAuMCA1NzUuNSA0Mi41IEMgNTgzLjAgNTUuMCA1OTUuNSAxMjAuMCA2MDUuNSAxMTcuNSBDIDYxNS41IDExNS4wIDYzMC41IDMyLjUgNjM1LjUgMjcuNSBDIDY0MC41IDIyLjUgNjMzLjAgODUuMCA2MzUuNSA4Ny41IEMgNjM4LjAgOTAuMCA2NDguMCA0NS4wIDY1MC41IDQyLjUgQyA2NTMuMCA0MC4wIDY0OC4wIDc1LjAgNjUwLjUgNzIuNSBDIDY1My4wIDcwLjAgNjYzLjAgMzIuNSA2NjUuNSAyNy41IEMgNjY4LjAgMjIuNSA2NjUuNSAzNy41IDY2NS41IDQyLjUgQyA2NjUuNSA0Ny41IDY2NS41IDUyLjUgNjY1LjUgNTcuNSBDIDY2NS41IDYyLjUgNjY1LjUgNjIuNSA2NjUuNSA3Mi41IEMgNjY1LjUgODIuNSA2NjMuMCAxMjUuMCA2NjUuNSAxMTcuNSBDIDY2OC4wIDExMC4wIDY3OC4wIDMyLjUgNjgwLjUgMjcuNSBDIDY4My4wIDIyLjUgNjc4LjAgODcuNSA2ODAuNSA4Ny41IEMgNjgzLjAgODcuNSA2OTMuMCAzNS4wIDY5NS41IDI3LjUgQyA2OTguMCAyMC4wIDY5NS41IDM3LjUgNjk1LjUgNDIuNSBDIDY5NS41IDQ3LjUgNjk1LjUgNTIuNSA2OTUuNSA1Ny41IEMgNjk1LjUgNjIuNSA2OTMuMCA3NS4wIDY5NS41IDcyLjUgQyA2OTguMCA3MC4wIDcwOC4wIDQwLjAgNzEwLjUgNDIuNSBDIDcxMy4wIDQ1LjAgNzA4LjAgODcuNSA3MTAuNSA4Ny41IEMgNzEzLjAgODcuNSA3MjMuMCA0Ny41IDcyNS41IDQyLjUgQyA3MjguMCAzNy41IDcyNS41IDUwLjAgNzI1LjUgNTcuNSBDIDcyNS41IDY1LjAgNzI1LjUgODAuMCA3MjUuNSA4Ny41IEMgNzI1LjUgOTUuMCA3MjMuMCAxMTIuNSA3MjUuNSAxMDIuNSBDIDcyOC4wIDkyLjUgNzM4LjAgMzcuNSA3NDAuNSAyNy41IEMgNzQzLjAgMTcuNSA3NDAuNSAzNy41IDc0MC41IDQyLjUgQyA3NDAuNSA0Ny41IDc0MC41IDUwLjAgNzQwLjUgNTcuNSBDIDc0MC41IDY1LjAgNzM1LjUgNzcuNSA3NDAuNSA4Ny41IEMgNzQ1LjUgOTcuNSA3NjMuMCAxMjcuNSA3NzAuNSAxMTcuNSBDIDc3OC4wIDEwNy41IDc4My4wIDM3LjUgNzg1LjUgMjcuNSBDIDc4OC4wIDE3LjUgNzg1LjUgNTAuMCA3ODUuNSA1Ny41IEMgNzg1LjUgNjUuMCA3ODUuNSA2Mi41IDc4NS41IDcyLjUgQyA3ODUuNSA4Mi41IDc4NS41IDExMC4wIDc4NS41IDExNy41ICIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxjaXJjbGUgcj0iNi41IiBmaWxsPSIjQTdGM0QwIiBzdHJva2U9IiMxMjEyMTIiIHN0cm9rZS13aWR0aD0iMS41Ij4KICAgIDxhbmltYXRlTW90aW9uIGR1cj0iMjhzIiByZXBlYXRDb3VudD0iaW5kZWZpbml0ZSIgcGF0aD0iTSA1LjUgMjcuNSBDIDUuNSAzMC4wIDUuNSAzNy41IDUuNSA0Mi41IEMgNS41IDQ3LjUgNS41IDUyLjUgNS41IDU3LjUgQyA1LjUgNjIuNSA1LjUgNjcuNSA1LjUgNzIuNSBDIDUuNSA3Ny41IDMuMCA5MC4wIDUuNSA4Ny41IEMgOC4wIDg1LjAgMTguMCA1Ny41IDIwLjUgNTcuNSBDIDIzLjAgNTcuNSAxOC4wIDkwLjAgMjAuNSA4Ny41IEMgMjMuMCA4NS4wIDMzLjAgNDUuMCAzNS41IDQyLjUgQyAzOC4wIDQwLjAgMzUuNSA2Mi41IDM1LjUgNzIuNSBDIDM1LjUgODIuNSAzNS41IDk1LjAgMzUuNSAxMDIuNSBDIDM1LjUgMTEwLjAgMzMuMCAxMzAuMCAzNS41IDExNy41IEMgMzguMCAxMDUuMCA0OC4wIDQwLjAgNTAuNSAyNy41IEMgNTMuMCAxNS4wIDUwLjUgMzcuNSA1MC41IDQyLjUgQyA1MC41IDQ3LjUgNTAuNSA1Mi41IDUwLjUgNTcuNSBDIDUwLjUgNjIuNSA0OC4wIDc3LjUgNTAuNSA3Mi41IEMgNTMuMCA2Ny41IDYzLjAgMzIuNSA2NS41IDI3LjUgQyA2OC4wIDIyLjUgNjUuNSAzNy41IDY1LjUgNDIuNSBDIDY1LjUgNDcuNSA2NS41IDUyLjUgNjUuNSA1Ny41IEMgNjUuNSA2Mi41IDY1LjUgNjcuNSA2NS41IDcyLjUgQyA2NS41IDc3LjUgNjUuNSA4MC4wIDY1LjUgODcuNSBDIDY1LjUgOTUuMCA2My4wIDEyNy41IDY1LjUgMTE3LjUgQyA2OC4wIDEwNy41IDc4LjAgMzcuNSA4MC41IDI3LjUgQyA4My4wIDE3LjUgNzguMCA1Ny41IDgwLjUgNTcuNSBDIDgzLjAgNTcuNSA5My4wIDMwLjAgOTUuNSAyNy41IEMgOTguMCAyNS4wIDk1LjUgMzcuNSA5NS41IDQyLjUgQyA5NS41IDQ3LjUgOTUuNSA1Mi41IDk1LjUgNTcuNSBDIDk1LjUgNjIuNSA5NS41IDY3LjUgOTUuNSA3Mi41IEMgOTUuNSA3Ny41IDk1LjUgODIuNSA5NS41IDg3LjUgQyA5NS41IDkyLjUgOTUuNSA5Ny41IDk1LjUgMTAyLjUgQyA5NS41IDEwNy41IDkzLjAgMTMwLjAgOTUuNSAxMTcuNSBDIDk4LjAgMTA1LjAgMTA4LjAgNDAuMCAxMTAuNSAyNy41IEMgMTEzLjAgMTUuMCAxMTAuNSAzNy41IDExMC41IDQyLjUgQyAxMTAuNSA0Ny41IDExMC41IDUyLjUgMTEwLjUgNTcuNSBDIDExMC41IDYyLjUgMTEwLjUgNjcuNSAxMTAuNSA3Mi41IEMgMTEwLjUgNzcuNSAxMDguMCA5NS4wIDExMC41IDg3LjUgQyAxMTMuMCA4MC4wIDEyMy4wIDMyLjUgMTI1LjUgMjcuNSBDIDEyOC4wIDIyLjUgMTI1LjUgNTAuMCAxMjUuNSA1Ny41IEMgMTI1LjUgNjUuMCAxMjMuMCA3NS4wIDEyNS41IDcyLjUgQyAxMjguMCA3MC4wIDEzOC4wIDQ1LjAgMTQwLjUgNDIuNSBDIDE0My4wIDQwLjAgMTQwLjUgNTIuNSAxNDAuNSA1Ny41IEMgMTQwLjUgNjIuNSAxNDAuNSA2Mi41IDE0MC41IDcyLjUgQyAxNDAuNSA4Mi41IDEzOC4wIDEyNS4wIDE0MC41IDExNy41IEMgMTQzLjAgMTEwLjAgMTUzLjAgNDAuMCAxNTUuNSAyNy41IEMgMTU4LjAgMTUuMCAxNTUuNSAzNy41IDE1NS41IDQyLjUgQyAxNTUuNSA0Ny41IDE1NS41IDUwLjAgMTU1LjUgNTcuNSBDIDE1NS41IDY1LjAgMTU1LjUgODAuMCAxNTUuNSA4Ny41IEMgMTU1LjUgOTUuMCAxMzMuMCAxMDIuNSAxNTUuNSAxMDIuNSBDIDE3OC4wIDEwMi41IDI2NS41IDEwMC4wIDI5MC41IDg3LjUgQyAzMTUuNSA3NS4wIDMwMy4wIDM1LjAgMzA1LjUgMjcuNSBDIDMwOC4wIDIwLjAgMzA1LjUgMzcuNSAzMDUuNSA0Mi41IEMgMzA1LjUgNDcuNSAzMDUuNSA1Mi41IDMwNS41IDU3LjUgQyAzMDUuNSA2Mi41IDMwNS41IDY3LjUgMzA1LjUgNzIuNSBDIDMwNS41IDc3LjUgMzA1LjUgODAuMCAzMDUuNSA4Ny41IEMgMzA1LjUgOTUuMCAzMDMuMCAxMjcuNSAzMDUuNSAxMTcuNSBDIDMwOC4wIDEwNy41IDMxOC4wIDM3LjUgMzIwLjUgMjcuNSBDIDMyMy4wIDE3LjUgMzIwLjUgNTAuMCAzMjAuNSA1Ny41IEMgMzIwLjUgNjUuMCAzMjAuNSA2Ny41IDMyMC41IDcyLjUgQyAzMjAuNSA3Ny41IDMyMC41IDgwLjAgMzIwLjUgODcuNSBDIDMyMC41IDk1LjAgMzE4LjAgMTI3LjUgMzIwLjUgMTE3LjUgQyAzMjMuMCAxMDcuNSAzMzMuMCA0MC4wIDMzNS41IDI3LjUgQyAzMzguMCAxNS4wIDMzNS41IDM3LjUgMzM1LjUgNDIuNSBDIDMzNS41IDQ3LjUgMzM1LjUgNTIuNSAzMzUuNSA1Ny41IEMgMzM1LjUgNjIuNSAzMzUuNSA2Ny41IDMzNS41IDcyLjUgQyAzMzUuNSA3Ny41IDMzMy4wIDk1LjAgMzM1LjUgODcuNSBDIDMzOC4wIDgwLjAgMzQ4LjAgMzUuMCAzNTAuNSAyNy41IEMgMzUzLjAgMjAuMCAzNTAuNSAzNy41IDM1MC41IDQyLjUgQyAzNTAuNSA0Ny41IDM1MC41IDUyLjUgMzUwLjUgNTcuNSBDIDM1MC41IDYyLjUgMzUwLjUgNjcuNSAzNTAuNSA3Mi41IEMgMzUwLjUgNzcuNSAzNDguMCA5Mi41IDM1MC41IDg3LjUgQyAzNTMuMCA4Mi41IDM2My4wIDQ3LjUgMzY1LjUgNDIuNSBDIDM2OC4wIDM3LjUgMzY1LjUgNTIuNSAzNjUuNSA1Ny41IEMgMzY1LjUgNjIuNSAzNjUuNSA2Ny41IDM2NS41IDcyLjUgQyAzNjUuNSA3Ny41IDM2NS41IDgyLjUgMzY1LjUgODcuNSBDIDM2NS41IDkyLjUgMzY1LjUgOTcuNSAzNjUuNSAxMDIuNSBDIDM2NS41IDEwNy41IDM2My4wIDEzMC4wIDM2NS41IDExNy41IEMgMzY4LjAgMTA1LjAgMzc4LjAgNDAuMCAzODAuNSAyNy41IEMgMzgzLjAgMTUuMCAzODAuNSAzNy41IDM4MC41IDQyLjUgQyAzODAuNSA0Ny41IDM4MC41IDUyLjUgMzgwLjUgNTcuNSBDIDM4MC41IDYyLjUgMzgwLjUgNjIuNSAzODAuNSA3Mi41IEMgMzgwLjUgODIuNSAzNzguMCAxMjUuMCAzODAuNSAxMTcuNSBDIDM4My4wIDExMC4wIDM5My4wIDQwLjAgMzk1LjUgMjcuNSBDIDM5OC4wIDE1LjAgMzkzLjAgNDIuNSAzOTUuNSA0Mi41IEMgMzk4LjAgNDIuNSA0MDguMCAyNy41IDQxMC41IDI3LjUgQyA0MTMuMCAyNy41IDQxMC41IDM3LjUgNDEwLjUgNDIuNSBDIDQxMC41IDQ3LjUgNDEwLjUgNTIuNSA0MTAuNSA1Ny41IEMgNDEwLjUgNjIuNSA0MTAuNSA2Ny41IDQxMC41IDcyLjUgQyA0MTAuNSA3Ny41IDQxMC41IDgyLjUgNDEwLjUgODcuNSBDIDQxMC41IDkyLjUgNDA4LjAgMTEyLjUgNDEwLjUgMTAyLjUgQyA0MTMuMCA5Mi41IDQyMy4wIDM3LjUgNDI1LjUgMjcuNSBDIDQyOC4wIDE3LjUgNDI1LjUgMzUuMCA0MjUuNSA0Mi41IEMgNDI1LjUgNTAuMCA0MjUuNSA2NS4wIDQyNS41IDcyLjUgQyA0MjUuNSA4MC4wIDQyNS41IDgyLjUgNDI1LjUgODcuNSBDIDQyNS41IDkyLjUgNDIzLjAgMTEyLjUgNDI1LjUgMTAyLjUgQyA0MjguMCA5Mi41IDQzOC4wIDM3LjUgNDQwLjUgMjcuNSBDIDQ0My4wIDE3LjUgNDQwLjUgMzcuNSA0NDAuNSA0Mi41IEMgNDQwLjUgNDcuNSA0NDAuNSA1MC4wIDQ0MC41IDU3LjUgQyA0NDAuNSA2NS4wIDQzOC4wIDkyLjUgNDQwLjUgODcuNSBDIDQ0My4wIDgyLjUgNDUzLjAgMzUuMCA0NTUuNSAyNy41IEMgNDU4LjAgMjAuMCA0NTUuNSAzNS4wIDQ1NS41IDQyLjUgQyA0NTUuNSA1MC4wIDQ1NS41IDY1LjAgNDU1LjUgNzIuNSBDIDQ1NS41IDgwLjAgNDU1LjUgODIuNSA0NTUuNSA4Ny41IEMgNDU1LjUgOTIuNSA0NTMuMCAxMDcuNSA0NTUuNSAxMDIuNSBDIDQ1OC4wIDk3LjUgNDY4LjAgNjIuNSA0NzAuNSA1Ny41IEMgNDczLjAgNTIuNSA0NjguMCA3Ny41IDQ3MC41IDcyLjUgQyA0NzMuMCA2Ny41IDQ4My4wIDMyLjUgNDg1LjUgMjcuNSBDIDQ4OC4wIDIyLjUgNDg1LjUgMzcuNSA0ODUuNSA0Mi41IEMgNDg1LjUgNDcuNSA0ODUuNSA1Mi41IDQ4NS41IDU3LjUgQyA0ODUuNSA2Mi41IDQ4NS41IDY3LjUgNDg1LjUgNzIuNSBDIDQ4NS41IDc3LjUgNDgzLjAgOTAuMCA0ODUuNSA4Ny41IEMgNDg4LjAgODUuMCA0OTguMCA2MC4wIDUwMC41IDU3LjUgQyA1MDMuMCA1NS4wIDUwMC41IDYyLjUgNTAwLjUgNzIuNSBDIDUwMC41IDgyLjUgNDk4LjAgMTI1LjAgNTAwLjUgMTE3LjUgQyA1MDMuMCAxMTAuMCA1MTMuMCA0MC4wIDUxNS41IDI3LjUgQyA1MTguMCAxNS4wIDUxNS41IDM1LjAgNTE1LjUgNDIuNSBDIDUxNS41IDUwLjAgNTE1LjUgNjUuMCA1MTUuNSA3Mi41IEMgNTE1LjUgODAuMCA1MTMuMCA5Mi41IDUxNS41IDg3LjUgQyA1MTguMCA4Mi41IDUyOC4wIDQ3LjUgNTMwLjUgNDIuNSBDIDUzMy4wIDM3LjUgNTMwLjUgNTIuNSA1MzAuNSA1Ny41IEMgNTMwLjUgNjIuNSA1MjguMCA3Ny41IDUzMC41IDcyLjUgQyA1MzMuMCA2Ny41IDU0My4wIDMyLjUgNTQ1LjUgMjcuNSBDIDU0OC4wIDIyLjUgNTQ1LjUgMzcuNSA1NDUuNSA0Mi41IEMgNTQ1LjUgNDcuNSA1NDUuNSA1MC4wIDU0NS41IDU3LjUgQyA1NDUuNSA2NS4wIDU0My4wIDkyLjUgNTQ1LjUgODcuNSBDIDU0OC4wIDgyLjUgNTU4LjAgMzUuMCA1NjAuNSAyNy41IEMgNTYzLjAgMjAuMCA1NTguMCA0MC4wIDU2MC41IDQyLjUgQyA1NjMuMCA0NS4wIDU2OC4wIDMwLjAgNTc1LjUgNDIuNSBDIDU4My4wIDU1LjAgNTk1LjUgMTIwLjAgNjA1LjUgMTE3LjUgQyA2MTUuNSAxMTUuMCA2MzAuNSAzMi41IDYzNS41IDI3LjUgQyA2NDAuNSAyMi41IDYzMy4wIDg1LjAgNjM1LjUgODcuNSBDIDYzOC4wIDkwLjAgNjQ4LjAgNDUuMCA2NTAuNSA0Mi41IEMgNjUzLjAgNDAuMCA2NDguMCA3NS4wIDY1MC41IDcyLjUgQyA2NTMuMCA3MC4wIDY2My4wIDMyLjUgNjY1LjUgMjcuNSBDIDY2OC4wIDIyLjUgNjY1LjUgMzcuNSA2NjUuNSA0Mi41IEMgNjY1LjUgNDcuNSA2NjUuNSA1Mi41IDY2NS41IDU3LjUgQyA2NjUuNSA2Mi41IDY2NS41IDYyLjUgNjY1LjUgNzIuNSBDIDY2NS41IDgyLjUgNjYzLjAgMTI1LjAgNjY1LjUgMTE3LjUgQyA2NjguMCAxMTAuMCA2NzguMCAzMi41IDY4MC41IDI3LjUgQyA2ODMuMCAyMi41IDY3OC4wIDg3LjUgNjgwLjUgODcuNSBDIDY4My4wIDg3LjUgNjkzLjAgMzUuMCA2OTUuNSAyNy41IEMgNjk4LjAgMjAuMCA2OTUuNSAzNy41IDY5NS41IDQyLjUgQyA2OTUuNSA0Ny41IDY5NS41IDUyLjUgNjk1LjUgNTcuNSBDIDY5NS41IDYyLjUgNjkzLjAgNzUuMCA2OTUuNSA3Mi41IEMgNjk4LjAgNzAuMCA3MDguMCA0MC4wIDcxMC41IDQyLjUgQyA3MTMuMCA0NS4wIDcwOC4wIDg3LjUgNzEwLjUgODcuNSBDIDcxMy4wIDg3LjUgNzIzLjAgNDcuNSA3MjUuNSA0Mi41IEMgNzI4LjAgMzcuNSA3MjUuNSA1MC4wIDcyNS41IDU3LjUgQyA3MjUuNSA2NS4wIDcyNS41IDgwLjAgNzI1LjUgODcuNSBDIDcyNS41IDk1LjAgNzIzLjAgMTEyLjUgNzI1LjUgMTAyLjUgQyA3MjguMCA5Mi41IDczOC4wIDM3LjUgNzQwLjUgMjcuNSBDIDc0My4wIDE3LjUgNzQwLjUgMzcuNSA3NDAuNSA0Mi41IEMgNzQwLjUgNDcuNSA3NDAuNSA1MC4wIDc0MC41IDU3LjUgQyA3NDAuNSA2NS4wIDczNS41IDc3LjUgNzQwLjUgODcuNSBDIDc0NS41IDk3LjUgNzYzLjAgMTI3LjUgNzcwLjUgMTE3LjUgQyA3NzguMCAxMDcuNSA3ODMuMCAzNy41IDc4NS41IDI3LjUgQyA3ODguMCAxNy41IDc4NS41IDUwLjAgNzg1LjUgNTcuNSBDIDc4NS41IDY1LjAgNzg1LjUgNjIuNSA3ODUuNSA3Mi41IEMgNzg1LjUgODIuNSA3ODUuNSAxMTAuMCA3ODUuNSAxMTcuNSAiLz4KICA8L2NpcmNsZT4KPC9zdmc+Cg==" alt="Animated snake slithering across Marzouq's GitHub contribution graph, eating the green squares" width="791" height="123" loading="lazy">
+    </div>
+    <div class="gh-row">
+      <div class="gh-panel rv rv-l d1">
+        <img class="streak-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBzdHlsZT0iaXNvbGF0aW9uOiBpc29sYXRlIiB2aWV3Qm94PSIwIDAgNDk1IDE5NSIgd2lkdGg9IjQ5NXB4IiBoZWlnaHQ9IjE5NXB4IiBkaXJlY3Rpb249Imx0ciI+CiAgPHN0eWxlPgogICAgQGtleWZyYW1lcyBjdXJyc3RyZWFrIHsgMCUgeyBmb250LXNpemU6IDNweDsgb3BhY2l0eTogMC4yOyB9IDgwJSB7IGZvbnQtc2l6ZTogMzRweDsgb3BhY2l0eTogMTsgfSAxMDAlIHsgZm9udC1zaXplOiAyOHB4OyBvcGFjaXR5OiAxOyB9IH0KICAgIEBrZXlmcmFtZXMgZmFkZWluIHsgMCUgeyBvcGFjaXR5OiAwOyB9IDEwMCUgeyBvcGFjaXR5OiAxOyB9IH0KICA8L3N0eWxlPgogIDxkZWZzPgogICAgPGNsaXBQYXRoIGlkPSJvdXRlcl9yZWN0YW5nbGUiPjxyZWN0IHdpZHRoPSI0OTUiIGhlaWdodD0iMTk1IiByeD0iNC41Ii8+PC9jbGlwUGF0aD4KICAgIDxtYXNrIGlkPSJtYXNrX291dF9yaW5nX2JlaGluZF9maXJlIj48cmVjdCB3aWR0aD0iNDk1IiBoZWlnaHQ9IjE5NSIgZmlsbD0id2hpdGUiLz48ZWxsaXBzZSBjeD0iMjQ3LjUiIGN5PSIzMiIgcng9IjEzIiByeT0iMTgiIGZpbGw9ImJsYWNrIi8+PC9tYXNrPgogIDwvZGVmcz4KICA8ZyBjbGlwLXBhdGg9InVybCgjb3V0ZXJfcmVjdGFuZ2xlKSI+CiAgICA8cmVjdCBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS1vcGFjaXR5PSIwIiBmaWxsPSIjMTIxMjEyIiByeD0iNC41IiB4PSIwLjUiIHk9IjAuNSIgd2lkdGg9IjQ5NCIgaGVpZ2h0PSIxOTQiLz4KICAgIDxsaW5lIHgxPSIxNjUiIHkxPSIyOCIgeDI9IjE2NSIgeTI9IjE3MCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2U9IiNFNEUyRTIiLz4KICAgIDxsaW5lIHgxPSIzMzAiIHkxPSIyOCIgeDI9IjMzMCIgeTI9IjE3MCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2U9IiNFNEUyRTIiLz4KICAgIDxnIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODIuNSwgNDgpIj48dGV4dCB5PSIzMiIgZm9udC1zaXplPSIyOHB4IiBmaWxsPSIjRDZEM0QxIiBzdHlsZT0iYW5pbWF0aW9uOiBmYWRlaW4gMC41cyBsaW5lYXIgZm9yd2FyZHMiPjEsODQ0PC90ZXh0PjwvZz4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODIuNSwgODQpIj48dGV4dCB5PSIzMiIgZm9udC1zaXplPSIxNHB4IiBmaWxsPSIjRDZEM0QxIiBzdHlsZT0iYW5pbWF0aW9uOiBmYWRlaW4gMC41cyBsaW5lYXIgZm9yd2FyZHMgMC4ycyI+VG90YWwgQ29udHJpYnV0aW9uczwvdGV4dD48L2c+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgyLjUsIDExNCkiPjx0ZXh0IHk9IjMyIiBmb250LXNpemU9IjEycHgiIGZpbGw9IiM2RTdCOEIiIHN0eWxlPSJhbmltYXRpb246IGZhZGVpbiAwLjVzIGxpbmVhciBmb3J3YXJkcyAwLjRzIj5BdWcgMTgsIDIwMjAgLSBQcmVzZW50PC90ZXh0PjwvZz4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDEyLjUsIDQ4KSI+PHRleHQgeT0iMzIiIGZvbnQtc2l6ZT0iMjhweCIgZmlsbD0iI0Q2RDNEMSIgc3R5bGU9ImFuaW1hdGlvbjogZmFkZWluIDAuNXMgbGluZWFyIGZvcndhcmRzIj4xMjwvdGV4dD48L2c+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMi41LCA4NCkiPjx0ZXh0IHk9IjMyIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiNENkQzRDEiIHN0eWxlPSJhbmltYXRpb246IGZhZGVpbiAwLjVzIGxpbmVhciBmb3J3YXJkcyAwLjJzIj5Mb25nZXN0IFN0cmVhazwvdGV4dD48L2c+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMi41LCAxMTQpIj48dGV4dCB5PSIzMiIgZm9udC1zaXplPSIxMnB4IiBmaWxsPSIjNkU3QjhCIiBzdHlsZT0iYW5pbWF0aW9uOiBmYWRlaW4gMC41cyBsaW5lYXIgZm9yd2FyZHMgMC40cyI+U2VwIDE0LCAyMDI1IC0gU2VwIDI1LCAyMDI1PC90ZXh0PjwvZz4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ3LjUsIDEwOCkiPjx0ZXh0IHk9IjMyIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiNBN0YzRDAiIHN0eWxlPSJhbmltYXRpb246IGZhZGVpbiAwLjVzIGxpbmVhciBmb3J3YXJkcyAwLjZzIj5DdXJyZW50IFN0cmVhazwvdGV4dD48L2c+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0Ny41LCAxNDUpIj48dGV4dCB5PSIzMiIgZm9udC1zaXplPSIxMnB4IiBmaWxsPSIjNkU3QjhCIiBzdHlsZT0iYW5pbWF0aW9uOiBmYWRlaW4gMC41cyBsaW5lYXIgZm9yd2FyZHMgMC44cyI+Tm92IDI4PC90ZXh0PjwvZz4KICAgIDwvZz4KICAgIDxjaXJjbGUgY3g9IjI0Ny41IiBjeT0iNzEiIHI9IjQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNBN0YzRDAiIHN0cm9rZS13aWR0aD0iNSIgc3R5bGU9Im9wYWNpdHk6IDA7IGFuaW1hdGlvbjogZmFkZWluIDAuNXMgbGluZWFyIGZvcndhcmRzIDAuNHMiLz4KICAgIDxnIG1hc2s9InVybCgjbWFza19vdXRfcmluZ19iZWhpbmRfZmlyZSkiPgogICAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDcuNSwgMTkuNSkgc2NhbGUoMS4zKSI+CiAgICAgICAgPHBhdGggZD0iTSAwIC0xNCBDIDMgLTYgOSAtMiA5IDYgQyA5IDEzIDUgMTggMCAxOCBDIC01IDE4IC05IDEzIC05IDYgQyAtOSAxIC02IC0zIC00IC02IEMgLTMgLTMgLTEgLTEgMCAyIEMgMSAtMiAxIC04IDAgLTE0IFoiIGZpbGw9IiMzNEQzOTkiIHN0eWxlPSJvcGFjaXR5OiAwOyBhbmltYXRpb246IGZhZGVpbiAwLjVzIGxpbmVhciBmb3J3YXJkcyAwLjNzIi8+CiAgICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0Ny41LCA0OCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgVWJ1bnR1LCBzYW5zLXNlcmlmIj4KICAgICAgPHRleHQgeT0iMzIiIGZvbnQtc2l6ZT0iMjhweCIgZmlsbD0iI0E3RjNEMCIgc3R5bGU9ImFuaW1hdGlvbjogY3VycnN0cmVhayAwLjdzIGxpbmVhciBmb3J3YXJkcyI+MTwvdGV4dD4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPgo=" alt="GitHub streak stats card: 1,844 total contributions, longest streak 12 days, current streak 1 day" width="495" height="195" loading="lazy">
+      </div>
+      <div class="gh-side rv rv-r d2">
+        <h3>@xmarzouq</h3>
+        <p>1,844 contributions and counting — most of them backend: APIs, data models, async pipelines. The pinned ones:</p>
+        <div class="gh-pins">
+          <a class="mini-link" href="https://github.com/xmarzouq/payment-links" target="_blank" rel="noopener">◆ payment-links ↗</a>
+          <a class="mini-link" href="https://github.com/xmarzouq/task-manager" target="_blank" rel="noopener">◆ task-manager ↗</a>
+          <a class="mini-link" href="https://github.com/xmarzouq/Secure-Data-Transfer" target="_blank" rel="noopener">◆ Secure-Data-Transfer ↗</a>
+        </div>
+        <a class="btn primary" href="https://github.com/xmarzouq" target="_blank" rel="noopener" style="align-self:flex-start;margin-top:6px">Open the profile ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STACK ================= -->
+  <section id="stack" class="rv-zone">
+    <div class="sec-head"><h2>things i use</h2><div class="rule"></div></div>
+    <p class="sec-sub">The daily kit. Tap Python, FastAPI, PostgreSQL or Docker and the page jumps back up to the graph, with that node lit up.</p>
+
+    <div class="stack-group rv"><h3>Languages &amp; frameworks</h3><div class="chip-grid">
+      <span class="chip"><i></i>Python</span><span class="chip"><i></i>FastAPI</span><span class="chip"><i></i>Flask</span>
+      <span class="chip"><i></i>TypeScript</span><span class="chip"><i></i>JavaScript</span><span class="chip"><i></i>Java</span>
+      <span class="chip"><i></i>HTML</span><span class="chip"><i></i>CSS</span><span class="chip"><i></i>SQL</span>
+      <span class="chip"><i></i>REST APIs</span><span class="chip"><i></i>OpenAPI</span><span class="chip"><i></i>Pydantic</span>
+    </div></div>
+
+    <div class="stack-group rv d1"><h3>Data &amp; async</h3><div class="chip-grid">
+      <span class="chip"><i></i>PostgreSQL</span><span class="chip"><i></i>Redis</span><span class="chip"><i></i>MySQL</span>
+      <span class="chip"><i></i>SQLite</span><span class="chip"><i></i>SQLAlchemy</span><span class="chip"><i></i>Alembic</span>
+      <span class="chip"><i></i>Celery</span>
+    </div></div>
+
+    <div class="stack-group rv d2"><h3>Cloud &amp; DevOps</h3><div class="chip-grid">
+      <span class="chip"><i></i>Docker</span><span class="chip"><i></i>Docker Compose</span><span class="chip"><i></i>AWS EC2</span>
+      <span class="chip"><i></i>AWS RDS</span><span class="chip"><i></i>AWS S3</span><span class="chip"><i></i>Route 53</span>
+      <span class="chip"><i></i>IAM</span><span class="chip"><i></i>NGINX</span><span class="chip"><i></i>CI/CD</span>
+      <span class="chip"><i></i>GitHub Actions</span><span class="chip"><i></i>Azure</span><span class="chip"><i></i>Linux</span>
+      <span class="chip"><i></i>Bash</span>
+    </div></div>
+
+    <div class="stack-group rv d3"><h3>Quality, security &amp; observability</h3><div class="chip-grid">
+      <span class="chip"><i></i>Pytest</span><span class="chip"><i></i>Mypy</span><span class="chip"><i></i>Ruff</span>
+      <span class="chip"><i></i>Bandit</span><span class="chip"><i></i>Sentry</span><span class="chip"><i></i>Prometheus</span>
+      <span class="chip"><i></i>Grafana</span><span class="chip"><i></i>OWASP practices</span><span class="chip"><i></i>JWT</span>
+      <span class="chip"><i></i>Git</span><span class="chip"><i></i>Postman</span><span class="chip"><i></i>VS Code</span>
+      <span class="chip"><i></i>Raspberry Pi</span>
+    </div></div>
+
+    <div class="learning-note rv">
+      <span aria-hidden="true">🌱</span><span>learning:</span>
+      <span class="chip learn"><i></i>Kubernetes</span>
+      <span class="chip learn"><i></i>Terraform</span>
+      <span class="chip learn"><i></i>LangChain</span>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projects" class="rv-zone">
+    <div class="sec-head"><h2>projects</h2><div class="rule"></div></div>
+    <p class="pin-line mono"><span id="pinTyper"></span><span class="caret" aria-hidden="true"></span></p>
+    <div class="proj-grid">
+
+      <a class="proj rv rv-l tilt" href="https://github.com/xmarzouq/payment-links" target="_blank" rel="noopener">
+        <span class="pin">◆ Pinned on GitHub</span><h3>payment-links</h3>
+        <p>Payment links service from my work around restaurant and e-commerce platforms — share a link, get paid.</p>
+        <div class="tags"><span>Python</span><span>Payments</span><span>API</span></div>
+        <span class="go">View on GitHub →</span>
+      </a>
+
+      <a class="proj rv d1 tilt" href="https://github.com/xmarzouq/task-manager" target="_blank" rel="noopener">
+        <span class="pin">◆ Pinned on GitHub</span><h3>task-manager</h3>
+        <p>A task management app — the classic done properly: clean API design, real data modeling, no shortcuts.</p>
+        <div class="tags"><span>Python</span><span>REST</span><span>Backend</span></div>
+        <span class="go">View on GitHub →</span>
+      </a>
+
+      <a class="proj rv rv-r d2 tilt" href="https://github.com/xmarzouq/Secure-Data-Transfer" target="_blank" rel="noopener">
+        <span class="pin">◆ Pinned on GitHub</span><h3>Secure-Data-Transfer</h3>
+        <p>Secure file-sharing with end-to-end encryption, automated execution on a Raspberry Pi 4 — deployment efficiency up 45% through automation and streamlined packaging.</p>
+        <div class="tags"><span>Python</span><span>PyQt5</span><span>PyCryptodome</span><span>Raspberry Pi</span></div>
+        <span class="go">View on GitHub →</span>
+      </a>
+
+      <a class="proj rv rv-l tilt" href="https://ets-gcc.org/" target="_blank" rel="noopener">
+        <span class="pin">◆ Shipped at work</span><h3>Emission Trading System — ETS</h3>
+        <p>The backend I ran at Qatar University: carbon/emission trading with auction flows and asynchronous bid processing on FastAPI, PostgreSQL and Redis.</p>
+        <div class="tags"><span>FastAPI</span><span>PostgreSQL</span><span>Redis</span><span>Auctions</span></div>
+        <span class="go">Visit ets-gcc.org →</span>
+      </a>
+
+      <a class="proj rv d1 tilt" href="https://dinenorder.qa" target="_blank" rel="noopener">
+        <span class="pin">◆ Shipped at work</span><h3>DineNorder platform</h3>
+        <p>The multi-tenant restaurant SaaS I lead the backend for — orders, inventory, bookings, payments, RBAC, 60+ tables, a team of 5.</p>
+        <div class="tags"><span>FastAPI</span><span>SQLAlchemy</span><span>Celery</span><span>SaaS</span></div>
+        <span class="go">Visit dinenorder.qa →</span>
+      </a>
+
+      <div class="proj rv rv-r d2">
+        <span class="pin">◆ From the CV</span><h3>Queryser + VoIP/VoD</h3>
+        <p>Queryser: an interactive SQL query tool (Streamlit, PostgreSQL) with a custom optimizer and cost analysis. VoIP &amp; VoD: a Flask backend moving media over HTTP, UDP and TCP, containerized with Docker.</p>
+        <div class="tags"><span>Streamlit</span><span>Flask</span><span>Docker</span></div>
+        <span class="go">More on <a href="https://github.com/xmarzouq" target="_blank" rel="noopener" style="color:inherit">GitHub →</a></span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= EDUCATION ================= -->
+  <section id="education" class="rv-zone">
+    <div class="sec-head"><h2>education &amp; certifications</h2><div class="rule"></div></div>
+    <div class="two-col">
+      <div class="card rv rv-l">
+        <h3>BSc Computer Science</h3>
+        <p>Cybersecurity concentration</p>
+        <p class="meta">Qatar University · Doha, Qatar · 2020 — 2024</p>
+      </div>
+      <div class="card rv rv-r d1">
+        <h3>Certifications</h3>
+        <p>Microsoft Azure Fundamentals (AZ-900)</p>
+        <p>Cisco CCNA — Introduction to Networks</p>
+        <p class="meta">Plus a cybersecurity training background across NCSA and industry.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <footer id="contact" class="rv-zone">
+    <div class="sec-head" style="justify-content:center"><h2>get in touch</h2></div>
+    <p class="sec-sub" style="text-align:center">Fastest route is LinkedIn or email — I read both.</p>
+    <div class="contact-row rv">
+      <a class="badge b-em" href="https://www.linkedin.com/in/Xmarzouq" target="_blank" rel="noopener">LinkedIn — /in/Xmarzouq</a>
+      <a class="badge b-dark" href="mailto:tech@dinenorder.qa">business — tech@dinenorder.qa</a>
+      <a class="badge b-dark" href="mailto:moh.ali@dinenorder.qa">personal — moh.ali@dinenorder.qa</a>
+      <a class="badge b-dark" href="https://github.com/xmarzouq" target="_blank" rel="noopener">GitHub — @xmarzouq</a>
+    </div>
+    <div class="foot-wave" aria-hidden="true"></div>
+    <p class="foot-note">Mᴀʀᴢᴏᴜǫ · Cairo, Egypt · Backend Lead @ DineNorder</p>
+  </footer>
+
+</div>
+
+<button id="toTop" class="to-top" type="button" aria-label="Back to top">
+  <svg class="ring" width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+    <circle class="ring-bg" cx="27" cy="27" r="24"></circle>
+    <circle class="ring-fg" id="topRing" cx="27" cy="27" r="24"></circle>
+  </svg>
+  <span aria-hidden="true">↑</span>
+</button>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+
+  /* ---------- typing (projects section line only) ---------- */
+  function typer(el, lines, typeMs, holdMs){
+    if(!el) return;
+    if(reduced){ el.textContent = lines[0]; return; }
+    var li = 0, ci = 0, del = false;
+    (function tick(){
+      var line = lines[li];
+      if(!del){ ci++; el.textContent = line.slice(0, ci);
+        if(ci === line.length){ del = true; return setTimeout(tick, holdMs); }
+        return setTimeout(tick, typeMs); }
+      ci--; el.textContent = line.slice(0, ci);
+      if(ci === 0){ del = false; li = (li + 1) % lines.length; return setTimeout(tick, 350); }
+      return setTimeout(tick, typeMs / 2);
+    })();
+  }
+  typer(document.getElementById("pinTyper"), ["checkout the pinned ones ↓"], 70, 2600);
+
+  /* ---------- reveal on scroll (touch devices: everything simply
+     visible — no hidden controls waiting on a scroll trigger) ---------- */
+  var revealEls = document.querySelectorAll(".rv, .rv-zone");
+  var coarseTouch = window.matchMedia("(pointer: coarse)").matches;
+  if(reduced || coarseTouch){ revealEls.forEach(function(el){ el.classList.add("inview"); }); }
+  else {
+    var pending = Array.prototype.slice.call(revealEls), ticking = false;
+    var check = function(){ ticking = false; var line = window.innerHeight * 1.05;
+      for(var i = pending.length - 1; i >= 0; i--){
+        if(pending[i].getBoundingClientRect().top < line){ pending[i].classList.add("inview"); pending.splice(i, 1); } } };
+    var queue = function(){ if(!ticking){ ticking = true; requestAnimationFrame(check); } };
+    window.addEventListener("scroll", queue, {passive: true});
+    window.addEventListener("resize", queue); check();
+  }
+
+  /* ---------- counters ---------- */
+  document.querySelectorAll(".count").forEach(function(el){
+    var to = parseInt(el.getAttribute("data-to"), 10) || 0;
+    if(reduced){ el.textContent = to.toLocaleString("en-US"); return; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; io.disconnect();
+      var start = null;
+      (function step(ts){ if(!start) start = ts; var p = Math.min((ts - start) / 1600, 1);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US");
+        if(p < 1) requestAnimationFrame(step); })(performance.now());
+    }); }, {threshold: .4});
+    io.observe(el);
+  });
+
+  /* ---------- project tilt ---------- */
+  if(!reduced && window.matchMedia("(hover: hover)").matches){
+    document.querySelectorAll(".tilt").forEach(function(card){
+      card.addEventListener("mousemove", function(ev){
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+        card.style.setProperty("--mx", (x * 100) + "%"); card.style.setProperty("--my", (y * 100) + "%");
+        card.style.transform = "perspective(800px) rotateY(" + ((x - .5) * 7) + "deg) rotateX(" + ((.5 - y) * 7) + "deg) translateY(-4px)";
+      });
+      card.addEventListener("mouseleave", function(){ card.style.transform = ""; });
+    });
+  }
+
+  /* ---------- progress + back to top ---------- */
+  var progressEl = document.getElementById("progress"), toTop = document.getElementById("toTop"), topRing = document.getElementById("topRing");
+  var RING_C = 2 * Math.PI * 24;
+  if(topRing){ topRing.style.strokeDasharray = RING_C; topRing.style.strokeDashoffset = RING_C; }
+  window.addEventListener("scroll", function(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? window.scrollY / max : 0;
+    if(progressEl) progressEl.style.width = (p * 100) + "%";
+    if(topRing) topRing.style.strokeDashoffset = RING_C * (1 - p);
+    if(toTop) toTop.classList.toggle("show", window.scrollY > 400);
+  }, {passive: true});
+  if(toTop) toTop.addEventListener("click", function(){ window.scrollTo({top: 0, behavior: reduced ? "auto" : "smooth"}); });
+
+  /* ============================================================
+     THE BRAIN — free node-graph explorer (2D canvas).
+     One interconnected graph in clusters. Pan in all four
+     directions, zoom with wheel / pinch / buttons / keys,
+     click a node to fly into it, click empty space to pull back.
+     ============================================================ */
+  var STACK_CTA = ["the whole kit ↓", "#stack"];
+  var EXP_CTA = ["the full role ↓", "#experience"];
+  var NODES = [
+    {id:"marzouq", label:"Mᴀʀᴢᴏᴜǫ", cl:"root", x:0, y:0, r:30, hub:true, root:true,
+     kicker:"root · the whole graph",
+     desc:"backend lead @ DineNorder — building sth pioneering. I lead a team of 5 in Doha, from Cairo. Everything in this graph is a real piece of that work — drag it around, zoom in, tap anything.",
+     meta:["Team Lead @ DineNorder","Cairo, Egypt"], cta:["see the work ↓","#experience"]},
+    {id:"experience", label:"experience", cl:"experience", x:560, y:-300, r:22, hub:true,
+     kicker:"cluster · work history", title:"experience",
+     desc:"Seven stops since 2022. DineNorder now — before that Qatar University, Seeds / QSTP, freelance work, two cybersecurity training runs, and the FIFA World Cup in Doha.",
+     meta:["2022 — now","Doha · Cairo · remote"], cta:["read the jobs ↓","#experience"]},
+    {id:"dinenorder", label:"DineNorder", cl:"experience", x:705, y:-395, r:19,
+     kicker:"experience · current job", title:"DineNorder",
+     desc:"Multi-tenant SaaS for restaurants, and I lead its backend. 60+ tables: orders, inventory, bookings, payments, RBAC. FastAPI and PostgreSQL, with Celery and Redis doing the heavy lifting.",
+     meta:["team of 5","Sep 2025 — present"], cta:["dinenorder.qa ↗","https://dinenorder.qa"]},
+    {id:"ets", label:"ETS · Qatar University", cl:"experience", x:450, y:-425, r:17,
+     kicker:"experience · Qatar University", title:"ETS — emission trading",
+     desc:"The Emission Trading System at Qatar University. Auctions and asynchronous bid processing — FastAPI, PostgreSQL, Redis. Bids don't wait, so the backend can't either.",
+     meta:["Apr 2025 — Feb 2026"], cta:["ets-gcc.org ↗","https://ets-gcc.org/"]},
+    {id:"seeds", label:"Seeds · QSTP", cl:"experience", x:695, y:-210, r:15,
+     kicker:"experience", title:"Seeds · QSTP",
+     desc:"Backend services with FastAPI and PostgreSQL, shipped on AWS — EC2, RDS, S3, Route 53, IAM — with Docker, NGINX and CI/CD across dev, staging and production.",
+     meta:["Nov 2024 — Apr 2025","AWS"], cta:EXP_CTA},
+    {id:"freelance", label:"Freelance", cl:"experience", x:820, y:-305, r:14,
+     kicker:"experience", title:"Freelance",
+     desc:"REST APIs with Flask since Dec 2023 — service communication, latency down 15%, GitHub Actions pipelines, Docker-based deployments. Still running alongside the day job.",
+     meta:["Dec 2023 — present","remote"], cta:EXP_CTA},
+    {id:"ncsa", label:"Cyber Trainer · NCSA", cl:"experience", x:425, y:-250, r:13,
+     kicker:"experience · training", title:"Cyber Security Trainer — NCSA",
+     desc:"Cybersecurity workshops and hands-on training for students with the National Cyber Security Agency and Ibtechar, Doha. Mentoring included — engagement and retention up.",
+     meta:["Jul — Sep 2024","Doha"], cta:EXP_CTA},
+    {id:"suhail", label:"Cyber Trainer · Suhail", cl:"experience", x:540, y:-160, r:13,
+     kicker:"experience · training", title:"Cyber Security Trainer — Suhail",
+     desc:"Network scans and vulnerability hunting for Suhail Industrial Holding Group, plus DNS hardening — SPF, DMARC, DNSSEC — to lock down email security.",
+     meta:["Apr — Jun 2024","Doha"], cta:EXP_CTA},
+    {id:"fifa", label:"FIFA World Cup", cl:"experience", x:795, y:-155, r:14,
+     kicker:"experience", title:"FIFA World Cup — Host Broadcast Service",
+     desc:"IT/IS support in the middle of a World Cup: 2,000+ devices, 750+ laptops, and a staff location-based sign-in system I built to keep resources where they were needed.",
+     meta:["Aug — Dec 2022","Doha"], cta:EXP_CTA},
+    {id:"stack", label:"things i use", cl:"stack", x:-560, y:-300, r:22, hub:true,
+     kicker:"cluster · the daily kit", title:"things i use",
+     desc:"Python first. FastAPI, PostgreSQL, Redis, Docker — the kit I reach for every day, and the reason half the lines in this graph exist.",
+     meta:["Python · FastAPI · PostgreSQL"], cta:STACK_CTA},
+    {id:"python", label:"Python", cl:"stack", x:-695, y:-400, r:18,
+     kicker:"things i use · main language", title:"Python",
+     desc:"My main language since day one. FastAPI at DineNorder and on the ETS, Flask in the freelance years. If it has an API, I probably built it in this.",
+     meta:["FastAPI · Flask"], cta:STACK_CTA},
+    {id:"fastapi", label:"FastAPI", cl:"stack", x:-765, y:-255, r:16,
+     kicker:"things i use", title:"FastAPI",
+     desc:"The framework behind DineNorder and the ETS. Async by default, OpenAPI out of the box — with SQLAlchemy async and Pydantic doing the data work.",
+     meta:["async","OpenAPI"], cta:STACK_CTA},
+    {id:"flask", label:"Flask", cl:"stack", x:-610, y:-475, r:13,
+     kicker:"things i use", title:"Flask",
+     desc:"Where the freelance years ran — REST APIs, and a VoIP/VoD backend moving media over HTTP, UDP and TCP. Small framework, no excuses.",
+     meta:["REST","VoIP/VoD"], cta:STACK_CTA},
+    {id:"postgresql", label:"PostgreSQL", cl:"stack", x:-425, y:-420, r:16,
+     kicker:"things i use · data", title:"PostgreSQL",
+     desc:"Under almost everything I ship. 60+ tables at DineNorder alone — data models that have to survive growth, not just launch day.",
+     meta:["SQLAlchemy · Alembic"], cta:STACK_CTA},
+    {id:"redis", label:"Redis", cl:"stack", x:-705, y:-125, r:14,
+     kicker:"things i use", title:"Redis",
+     desc:"Caching and queues everywhere: bid processing on the ETS, Celery brokers and hot-path caching at DineNorder.",
+     meta:["cache · broker"], cta:STACK_CTA},
+    {id:"docker", label:"Docker", cl:"stack", x:-450, y:-185, r:15,
+     kicker:"things i use", title:"Docker",
+     desc:"Every service I ship runs in containers — Docker and Compose locally, NGINX in front, the same image from dev to production.",
+     meta:["Compose · NGINX"], cta:STACK_CTA},
+    {id:"aws", label:"AWS", cl:"stack", x:-825, y:-360, r:14,
+     kicker:"things i use", title:"AWS",
+     desc:"EC2, RDS, S3, Route 53 and IAM — the Seeds / QSTP stack ran on it, deployed with CI/CD across dev, staging and production.",
+     meta:["EC2 · RDS · S3"], cta:STACK_CTA},
+    {id:"celery", label:"Celery", cl:"stack", x:-590, y:-115, r:13,
+     kicker:"things i use", title:"Celery",
+     desc:"The async workhorse: background jobs and pipelines at DineNorder, so the API answers now and the heavy lifting happens behind it.",
+     meta:["async jobs"], cta:STACK_CTA},
+    {id:"sqlalchemy", label:"SQLAlchemy", cl:"stack", x:-325, y:-325, r:13,
+     kicker:"things i use", title:"SQLAlchemy",
+     desc:"Async SQLAlchemy over PostgreSQL, with Alembic migrations — how 60+ tables stay sane while the product keeps moving.",
+     meta:["async · Alembic"], cta:STACK_CTA},
+    {id:"typescript", label:"TypeScript", cl:"stack", x:-480, y:-485, r:12,
+     kicker:"things i use", title:"TypeScript",
+     desc:"The second language in the kit — TypeScript and JavaScript when the work crosses to the front of the stack.",
+     meta:["JavaScript"], cta:STACK_CTA},
+    {id:"observability", label:"Sentry · Grafana", cl:"stack", x:-345, y:-225, r:12,
+     kicker:"things i use · production", title:"Observability",
+     desc:"Production you can actually see: Sentry for errors, Prometheus and Grafana for metrics. If it breaks at 3am, I want a graph to tell me before a customer does.",
+     meta:["Sentry · Prometheus · Grafana"], cta:STACK_CTA},
+    {id:"projects", label:"projects", cl:"projects", x:-560, y:300, r:22, hub:true,
+     kicker:"cluster · the work, pinned", title:"projects",
+     desc:"Three pinned on GitHub, plus the ones that shipped at work. checkout the pinned ones ↓ — they're written out below the graph too.",
+     meta:["3 pinned","2 shipped at work"], cta:["see them ↓","#projects"]},
+    {id:"payment-links", label:"payment-links", cl:"projects", x:-715, y:215, r:16,
+     kicker:"projects · pinned", title:"payment-links",
+     desc:"Share a link, get paid. A payment links service from my work around restaurant and e-commerce platforms.",
+     meta:["Python","Payments"], cta:["open the repo ↗","https://github.com/xmarzouq/payment-links"]},
+    {id:"task-manager", label:"task-manager", cl:"projects", x:-725, y:365, r:15,
+     kicker:"projects · pinned", title:"task-manager",
+     desc:"A task management app — the classic done properly: clean API design, real data modeling, no shortcuts.",
+     meta:["Python","REST"], cta:["open the repo ↗","https://github.com/xmarzouq/task-manager"]},
+    {id:"secure-data-transfer", label:"Secure-Data-Transfer", cl:"projects", x:-465, y:435, r:16,
+     kicker:"projects · pinned", title:"Secure-Data-Transfer",
+     desc:"Encrypted file transfer on a Raspberry Pi 4. Built it, automated it — deployment efficiency up 45%. Cybersecurity was my concentration; this is where it shows.",
+     meta:["Python","Raspberry Pi 4"], cta:["open the repo ↗","https://github.com/xmarzouq/Secure-Data-Transfer"]},
+    {id:"queryser", label:"Queryser", cl:"projects", x:-375, y:300, r:13,
+     kicker:"projects", title:"Queryser",
+     desc:"An interactive SQL query tool — Streamlit over PostgreSQL, with a custom optimizer and cost analysis so you see what a query really costs.",
+     meta:["Streamlit","PostgreSQL"], cta:["more on GitHub ↗","https://github.com/xmarzouq"]},
+    {id:"voip", label:"VoIP / VoD", cl:"projects", x:-600, y:475, r:12,
+     kicker:"projects", title:"VoIP & VoD backend",
+     desc:"A Flask backend moving voice and video over HTTP, UDP and TCP, containerized with Docker. Old project, still a good story about protocols.",
+     meta:["Flask","Docker"], cta:["more on GitHub ↗","https://github.com/xmarzouq"]},
+    {id:"github", label:"github activity", cl:"github", x:560, y:300, r:22, hub:true,
+     kicker:"cluster · proof of work", title:"github activity",
+     desc:"1,844 contributions. 1,063 in the last year. Most of it backend — APIs, data models, async pipelines. The snake below eats the graph for a living.",
+     meta:["@xmarzouq","1,844 total"], cta:["the snake ↓","#github"]},
+    {id:"contributions", label:"1,844 contributions", cl:"github", x:705, y:225, r:15,
+     kicker:"github · proof of work", title:"1,844 contributions",
+     desc:"Total contributions on GitHub — 1,063 of them in the last year alone. Most of it is backend work: APIs, data models, async pipelines.",
+     meta:["1,063 last year"], cta:["see the graph ↓","#github"]},
+    {id:"streak", label:"12-day streak", cl:"github", x:695, y:395, r:14,
+     kicker:"github · proof of work", title:"longest streak · 12 days",
+     desc:"Twelve straight days of shipping — the longest run in the graph. Consistency beats bursts; the contribution snake below is the evidence.",
+     meta:["current streak · 1 day"], cta:["see the graph ↓","#github"]},
+    {id:"education", label:"education", cl:"education", x:0, y:520, r:20, hub:true,
+     kicker:"cluster · where it started", title:"education",
+     desc:"BSc Computer Science, cybersecurity concentration — Qatar University, 2020–2024. Azure AZ-900 and Cisco CCNA on top of that.",
+     meta:["Qatar University","2020 — 2024"], cta:["the details ↓","#education"]},
+    {id:"qatar-university", label:"Qatar University", cl:"education", x:-155, y:595, r:15,
+     kicker:"education", title:"Qatar University",
+     desc:"BSc Computer Science with a cybersecurity concentration, 2020–2024 — and later the place I came back to as a backend engineer and research assistant on the ETS.",
+     meta:["BSc · 2020 — 2024"], cta:["the details ↓","#education"]},
+    {id:"az-900", label:"Azure AZ-900", cl:"education", x:65, y:625, r:12,
+     kicker:"education · certification", title:"Azure Fundamentals — AZ-900",
+     desc:"Microsoft Azure Fundamentals certification. Cloud basics done properly, next to the AWS work I run in production.",
+     meta:["Microsoft"], cta:["the details ↓","#education"]},
+    {id:"ccna", label:"Cisco CCNA", cl:"education", x:175, y:575, r:12,
+     kicker:"education · certification", title:"Cisco CCNA",
+     desc:"CCNA — Introduction to Networks. The networking foundation under the DNS and security work: SPF, DMARC, DNSSEC, scans.",
+     meta:["Cisco"], cta:["the details ↓","#education"]},
+    {id:"contact", label:"get in touch", cl:"contact", x:0, y:-520, r:20, hub:true,
+     kicker:"cluster · say hello", title:"get in touch",
+     desc:"That's the whole brain — everything connects back here. Fastest route is LinkedIn or email. I read both.",
+     meta:["LinkedIn /in/Xmarzouq","Cairo, Egypt"], cta:["contact ↓","#contact"]},
+    {id:"linkedin", label:"LinkedIn", cl:"contact", x:-145, y:-595, r:14,
+     kicker:"contact", title:"LinkedIn",
+     desc:"Where I actually answer. /in/Xmarzouq — work history and the fastest way to reach me.",
+     meta:["/in/Xmarzouq"], cta:["open LinkedIn ↗","https://www.linkedin.com/in/Xmarzouq"]},
+    {id:"email", label:"email", cl:"contact", x:155, y:-590, r:13,
+     kicker:"contact", title:"email",
+     desc:"Business: tech@dinenorder.qa. Personal: moh.ali@dinenorder.qa. Both land with me — pick whichever fits.",
+     meta:["tech@dinenorder.qa","moh.ali@dinenorder.qa"], cta:["write to me ↓","#contact"]},
+    {id:"cairo", label:"Cairo, Egypt", cl:"contact", x:25, y:-645, r:12,
+     kicker:"contact · base", title:"Cairo, Egypt",
+     desc:"Based in Cairo, leading a team in Doha. Remote-first, timezone-flexible, and used to shipping across both.",
+     meta:["base · Cairo","team · Doha"], cta:["contact ↓","#contact"]}
+  ];
+  var EDGES = [
+    ["marzouq","experience"],["marzouq","stack"],["marzouq","projects"],["marzouq","github"],["marzouq","education"],["marzouq","contact"],
+    ["experience","dinenorder"],["experience","ets"],["experience","seeds"],["experience","freelance"],["experience","ncsa"],["experience","suhail"],["experience","fifa"],
+    ["dinenorder","ets"],["dinenorder","freelance"],
+    ["stack","python"],["stack","fastapi"],["stack","flask"],["stack","postgresql"],["stack","redis"],["stack","docker"],["stack","aws"],["stack","celery"],["stack","sqlalchemy"],["stack","typescript"],["stack","observability"],
+    ["python","fastapi"],["python","flask"],["fastapi","postgresql"],["fastapi","redis"],["postgresql","sqlalchemy"],["redis","celery"],["docker","aws"],
+    ["dinenorder","fastapi"],["dinenorder","postgresql"],["dinenorder","celery"],["dinenorder","docker"],
+    ["ets","fastapi"],["ets","redis"],["ets","postgresql"],["seeds","docker"],["seeds","aws"],
+    ["projects","payment-links"],["projects","task-manager"],["projects","secure-data-transfer"],["projects","queryser"],["projects","voip"],
+    ["payment-links","python"],["task-manager","python"],["secure-data-transfer","python"],["queryser","postgresql"],["voip","flask"],["voip","docker"],
+    ["github","contributions"],["github","streak"],["github","payment-links"],["github","task-manager"],["github","secure-data-transfer"],
+    ["education","qatar-university"],["education","az-900"],["education","ccna"],["ets","qatar-university"],
+    ["contact","linkedin"],["contact","email"],["contact","cairo"],["linkedin","github"],
+    ["stack","projects"],["experience","github"],["dinenorder","payment-links"]
+  ];
+
+  var frame = document.getElementById("graphFrame");
+  var canvas = document.getElementById("graphCanvas");
+  var panel = document.getElementById("nodePanel");
+  var kickerEl = document.getElementById("npKicker");
+  var bodyEl = document.getElementById("npBody");
+  var metaEl = document.getElementById("npMeta");
+  var ctaEl = document.getElementById("npCta");
+  if(!frame || !canvas || !canvas.getContext){ return; }
+  var ctx = canvas.getContext("2d");
+  var lightMode = window.matchMedia("(prefers-color-scheme: light)").matches;
+  var byId = {}; NODES.forEach(function(n, i){ byId[n.id] = n; n.phase = i * 1.71; n.wx = n.x; n.wy = n.y; });
+  var adj = {}; NODES.forEach(function(n){ adj[n.id] = {}; });
+  EDGES.forEach(function(e){ if(byId[e[0]] && byId[e[1]]){ adj[e[0]][e[1]] = 1; adj[e[1]][e[0]] = 1; } });
+
+  var COLORS = lightMode
+    ? { root:"#075985", experience:"#0369a1", stack:"#0284c7", projects:"#0369a1", github:"#0284c7", education:"#0e7490", contact:"#0369a1" }
+    : { root:"#eaf7ff", experience:"#6ec3f5", stack:"#4db8f7", projects:"#9fd8fb", github:"#82cdf7", education:"#63b3ed", contact:"#bfe6fd" };
+  var EDGE = lightMode ? "2,132,199" : "125,205,252";
+  var INK = lightMode ? "#12222f" : "#eef6fc";
+  var PILL = lightMode ? "rgba(255,255,255,.88)" : "rgba(9,18,28,.78)";
+
+  /* glow sprite, tinted per cluster */
+  function makeGlow(rgb){
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    var gr = g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0, "rgba(" + rgb + ",.55)"); gr.addColorStop(.4, "rgba(" + rgb + ",.18)"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
+    g.fillStyle = gr; g.fillRect(0,0,128,128);
+    return c;
+  }
+  function hexRgb(hex){
+    var n = parseInt(hex.slice(1), 16);
+    return ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255);
+  }
+  var glows = {}; Object.keys(COLORS).forEach(function(k){ glows[k] = makeGlow(hexRgb(COLORS[k])); });
+
+  var stars = [];
+  for(var si = 0; si < 240; si++){
+    stars.push({x: (Math.random() - .5) * 3400, y: (Math.random() - .5) * 3000, r: Math.random() * 1.4 + .4, a: Math.random() * .5 + .15});
+  }
+
+  var W = 0, H = 0, DPR = 1;
+  var cam = {x: 0, y: 0, s: .5}, target = {x: 0, y: 0, s: .5};
+  var fitS = .5, selected = null, hover = null, atOverview = true;
+  var MAXS = 3.2;
+
+  function bounds(){
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    NODES.forEach(function(n){
+      minX = Math.min(minX, n.x - n.r - 46); maxX = Math.max(maxX, n.x + n.r + 46);
+      minY = Math.min(minY, n.y - n.r - 46); maxY = Math.max(maxY, n.y + n.r + 46);
+    });
+    return {minX: minX, maxX: maxX, minY: minY, maxY: maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: maxX - minX, h: maxY - minY};
+  }
+  function fitTarget(){
+    var b = bounds();
+    var s = Math.min(W / b.w, H / b.h);
+    s = Math.max(.16, Math.min(s, 1.05));
+    return {x: b.cx, y: b.cy, s: s};
+  }
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = frame.clientWidth; H = frame.clientHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    var f = fitTarget(); fitS = f.s;
+    if(atOverview){ target = f; if(reduced){ cam = {x: f.x, y: f.y, s: f.s}; } }
+    target.s = Math.max(fitS * .55, Math.min(MAXS, target.s));
+  }
+  function w2s(wx, wy){ return {x: (wx - cam.x) * cam.s + W / 2, y: (wy - cam.y) * cam.s + H / 2}; }
+  function s2w(sx, sy){ return {x: (sx - W / 2) / cam.s + cam.x, y: (sy - H / 2) / cam.s + cam.y}; }
+
+  function renderPanel(n){
+    var d = n || byId["marzouq"];
+    kickerEl.textContent = d.kicker;
+    if(d.root){
+      bodyEl.innerHTML = '<h1 class="hero-name" aria-label="Marzouq">' +
+        '<span class="ltr" aria-hidden="true">M</span><span class="ltr" aria-hidden="true">ᴀ</span><span class="ltr" aria-hidden="true">ʀ</span><span class="ltr" aria-hidden="true">ᴢ</span><span class="ltr" aria-hidden="true">ᴏ</span><span class="ltr" aria-hidden="true">ᴜ</span><span class="ltr" aria-hidden="true">ǫ</span></h1>' +
+        '<p class="root-lines">backend lead @ DineNorder<br>building sth pioneering<br>explore · discover · think</p><p>' + d.desc + '</p>';
+    } else {
+      bodyEl.innerHTML = '<h2>' + (d.title || d.label) + '</h2><p>' + d.desc + '</p>';
+    }
+    metaEl.innerHTML = d.meta.map(function(m){ return '<span>' + m + '</span>'; }).join("");
+    ctaEl.textContent = d.cta[0]; ctaEl.setAttribute("href", d.cta[1]);
+    if(/^https?:/.test(d.cta[1])){ ctaEl.setAttribute("target", "_blank"); ctaEl.setAttribute("rel", "noopener"); }
+    else { ctaEl.removeAttribute("target"); ctaEl.removeAttribute("rel"); }
+    panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
+  }
+
+  function focusNode(n){
+    selected = n; atOverview = false;
+    var s = n.root ? 1.05 : (n.hub ? 1.35 : 1.85);
+    s = Math.min(MAXS, Math.max(s, fitS * 1.6));
+    target.s = s;
+    target.x = n.x - (W * .5 - W / 2) / s;
+    target.y = n.y - (H * .42 - H / 2) / s;
+    renderPanel(n);
+  }
+  function overview(){
+    selected = null; atOverview = true;
+    target = fitTarget();
+    renderPanel(null);
+  }
+  function zoomAt(sx, sy, factor){
+    var before = s2w(sx, sy);
+    var ns = Math.max(fitS * .55, Math.min(MAXS, target.s * factor));
+    target.x = before.x - (sx - W / 2) / ns;
+    target.y = before.y - (sy - H / 2) / ns;
+    target.s = ns;
+    if(ns <= fitS * 1.02 && selected){ /* keep selection while zooming out manually */ }
+    atOverview = false;
+  }
+  function zoomCenter(factor){ zoomAt(W / 2, H / 2, factor); }
+
+  /* ---------- pointer: pan, pinch, tap ---------- */
+  var ptrs = {}, drag = null, pinch = null;
+  function localPos(ev){
+    var r = canvas.getBoundingClientRect();
+    return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+  }
+  canvas.addEventListener("pointerdown", function(ev){
+    canvas.setPointerCapture(ev.pointerId);
+    var p = localPos(ev);
+    ptrs[ev.pointerId] = p;
+    if(Object.keys(ptrs).length === 1){
+      drag = {sx: p.x, sy: p.y, moved: 0, t: performance.now()};
+      pinch = null;
+    } else if(Object.keys(ptrs).length === 2){
+      var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]];
+      pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2};
+      drag = null;
+    }
+    canvas.focus({preventScroll: true});
+  });
+  canvas.addEventListener("pointermove", function(ev){
+    var p = localPos(ev);
+    var was = ptrs[ev.pointerId];
+    if(was && pinch && Object.keys(ptrs).length === 2){
+      ptrs[ev.pointerId] = p;
+      var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]];
+      var nd = Math.hypot(a.x - b.x, a.y - b.y);
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if(pinch.d > 0) zoomAt(mx, my, nd / pinch.d);
+      target.x -= (mx - pinch.mx) / target.s; target.y -= (my - pinch.my) / target.s;
+      cam.x = target.x; cam.y = target.y;
+      pinch = {d: nd, mx: mx, my: my};
+      return;
+    }
+    ptrs[ev.pointerId] = p;
+    if(drag && was){
+      var dx = p.x - was.x, dy = p.y - was.y;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      if(drag.moved > 4){
+        target.x -= dx / target.s; target.y -= dy / target.s;
+        cam.x = target.x; cam.y = target.y;
+        atOverview = false;
+      }
+      return;
+    }
+    /* hover (mouse only) */
+    if(ev.pointerType === "mouse"){
+      var hit = hitTest(p.x, p.y);
+      hover = hit;
+      canvas.classList.toggle("over-node", !!hit);
+    }
+  });
+  function endPointer(ev){
+    var p = localPos(ev);
+    var wasDrag = drag, wasPinch = pinch;
+    delete ptrs[ev.pointerId];
+    if(Object.keys(ptrs).length < 2) pinch = null;
+    if(Object.keys(ptrs).length === 0){
+      if(wasDrag && !wasPinch && wasDrag.moved <= 6 && performance.now() - wasDrag.t < 600){
+        var hit = hitTest(p.x, p.y);
+        if(hit) focusNode(hit); else overview();
+      }
+      drag = null;
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", function(){ hover = null; canvas.classList.remove("over-node"); });
+
+  canvas.addEventListener("wheel", function(ev){
+    ev.preventDefault();
+    var p = localPos(ev);
+    var dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+    var dx = ev.deltaX * (ev.deltaMode === 1 ? 16 : 1);
+    if(Math.abs(dx) > Math.abs(dy) && !ev.shiftKey){ target.x += dx / target.s; cam.x = target.x; atOverview = false; return; }
+    zoomAt(p.x, p.y, Math.exp(-dy * 0.0016));
+  }, {passive: false});
+  canvas.addEventListener("dblclick", function(ev){
+    var p = localPos(ev);
+    var hit = hitTest(p.x, p.y);
+    if(hit) focusNode(hit); else zoomAt(p.x, p.y, 1.6);
+  });
+
+  function hitTest(sx, sy){
+    var best = null, bestD = 1e9;
+    for(var i = NODES.length - 1; i >= 0; i--){
+      var n = NODES[i];
+      var sp = w2s(n.wx, n.wy);
+      var rr = Math.max(n.r * cam.s + 5, 17);
+      var d = Math.hypot(sx - sp.x, sy - sp.y);
+      if(d < rr && d < bestD){ best = n; bestD = d; }
+    }
+    return best;
+  }
+
+  /* ---------- buttons, keys, external jumps ---------- */
+  document.getElementById("gzIn").addEventListener("click", function(){ zoomCenter(1.35); });
+  document.getElementById("gzOut").addEventListener("click", function(){ zoomCenter(1 / 1.35); });
+  document.getElementById("gzHome").addEventListener("click", overview);
+  document.getElementById("npHome").addEventListener("click", overview);
+  document.querySelectorAll("[data-fly]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var n = byId[b.getAttribute("data-fly")];
+      if(n) focusNode(n);
+    });
+  });
+  function heroVisible(){
+    var r = frame.getBoundingClientRect();
+    return r.bottom > window.innerHeight * .35 && r.top < window.innerHeight * .65;
+  }
+  window.addEventListener("keydown", function(ev){
+    if(ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    var tag = (ev.target && ev.target.tagName) || "";
+    if(tag === "INPUT" || tag === "TEXTAREA") return;
+    if(!heroVisible() && ev.target !== canvas) return;
+    var pan = 110 / target.s;
+    if(ev.key === "ArrowDown"){ target.y += pan; }
+    else if(ev.key === "ArrowUp"){ target.y -= pan; }
+    else if(ev.key === "ArrowRight"){ target.x += pan; }
+    else if(ev.key === "ArrowLeft"){ target.x -= pan; }
+    else if(ev.key === "+" || ev.key === "="){ zoomCenter(1.25); }
+    else if(ev.key === "-" || ev.key === "_"){ zoomCenter(1 / 1.25); }
+    else if(ev.key === "Escape" || ev.key === "0"){ overview(); return; }
+    else return;
+    cam.x = target.x; cam.y = target.y; atOverview = false;
+    ev.preventDefault();
+  });
+
+  /* stack chips fly the graph to their node */
+  var chipMap = {python:"python", fastapi:"fastapi", flask:"flask", typescript:"typescript", javascript:"typescript",
+    postgresql:"postgresql", redis:"redis", mysql:"postgresql", sqlite:"postgresql", sqlalchemy:"sqlalchemy",
+    alembic:"sqlalchemy", celery:"celery", docker:"docker", "docker compose":"docker", "aws ec2":"aws",
+    "aws rds":"aws", "aws s3":"aws", "route 53":"aws", iam:"aws", nginx:"docker", azure:"az-900",
+    sentry:"observability", prometheus:"observability", grafana:"observability", "raspberry pi":"secure-data-transfer"};
+  document.querySelectorAll("#stack .chip").forEach(function(chip){
+    var id = chipMap[chip.textContent.trim().toLowerCase()];
+    if(!id || !byId[id]) return;
+    chip.setAttribute("data-node", id);
+    chip.setAttribute("title", "See " + chip.textContent.trim() + " in the graph");
+    chip.addEventListener("click", function(){
+      frame.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "center"});
+      setTimeout(function(){ focusNode(byId[id]); }, reduced ? 60 : 450);
+    });
+  });
+
+  /* ---------- draw ---------- */
+  function roundRectPath(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function draw(t){
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    /* stars */
+    ctx.fillStyle = lightMode ? "rgba(3,105,161,.5)" : "rgba(191,230,253,.8)";
+    stars.forEach(function(st){
+      var sp = w2s(st.x, st.y);
+      if(sp.x < -4 || sp.x > W + 4 || sp.y < -4 || sp.y > H + 4) return;
+      ctx.globalAlpha = st.a;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, st.r, 0, 6.2832); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* edges */
+    EDGES.forEach(function(e){
+      var a = byId[e[0]], b = byId[e[1]];
+      if(!a || !b) return;
+      var pa = w2s(a.wx, a.wy), pb = w2s(b.wx, b.wy);
+      var hot = selected && (selected.id === e[0] || selected.id === e[1]);
+      var hov = hover && (hover.id === e[0] || hover.id === e[1]);
+      ctx.strokeStyle = "rgba(" + EDGE + "," + (hot ? .85 : hov ? .5 : .20) + ")";
+      ctx.lineWidth = hot ? 1.8 : 1;
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+    });
+
+    /* nodes + labels */
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    NODES.forEach(function(n){
+      var sp = w2s(n.wx, n.wy);
+      var rs = n.r * cam.s;
+      if(sp.x < -90 || sp.x > W + 90 || sp.y < -90 || sp.y > H + 90) return;
+      var isSel = selected === n, isHov = hover === n;
+      var isNb = selected && adj[selected.id][n.id];
+      var glowR = rs * (isSel ? 4.4 : isHov || isNb ? 3.8 : 3.1);
+      ctx.drawImage(glows[n.cl], sp.x - glowR, sp.y - glowR, glowR * 2, glowR * 2);
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(rs, 2.5), 0, 6.2832);
+      ctx.fillStyle = COLORS[n.cl]; ctx.fill();
+      if(n.root){
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(rs * .45, 1.5), 0, 6.2832);
+        ctx.fillStyle = lightMode ? "#e0f2fe" : "#0b2a44"; ctx.fill();
+      }
+      if(isSel || isHov){
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, rs + 6 + (isSel && !reduced ? Math.sin(t * 3.2) * 2 : 0), 0, 6.2832);
+        ctx.strokeStyle = "rgba(" + EDGE + ",.95)"; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      /* label pill */
+      var showLabel = n.hub || n.root || isSel || isHov || isNb || cam.s >= .62;
+      if(!showLabel) return;
+      var fs = n.root ? 14 : n.hub ? 13 : 12;
+      ctx.font = "700 " + fs + "px 'Segoe UI',system-ui,sans-serif";
+      var tw = ctx.measureText(n.label).width;
+      var pw = tw + 18, ph = fs + 11;
+      var lx = sp.x, ly = sp.y - rs - ph / 2 - 7;
+      if(ly - ph / 2 < 4) ly = sp.y + rs + ph / 2 + 7;
+      lx = Math.max(pw / 2 + 3, Math.min(W - pw / 2 - 3, lx));
+      roundRectPath(lx - pw / 2, ly - ph / 2, pw, ph, ph / 2);
+      ctx.fillStyle = PILL; ctx.fill();
+      if(isSel){ ctx.strokeStyle = "rgba(" + EDGE + ",.9)"; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.fillStyle = INK;
+      ctx.fillText(n.label, lx, ly + .5);
+    });
+  }
+
+  var clock = {last: 0};
+  function frameLoop(ts){
+    requestAnimationFrame(frameLoop);
+    if(document.hidden) return;
+    var r = frame.getBoundingClientRect();
+    if(r.bottom < -80 || r.top > window.innerHeight + 80) return;
+    var t = ts / 1000;
+    var k = reduced ? 1 : .16;
+    cam.x += (target.x - cam.x) * k;
+    cam.y += (target.y - cam.y) * k;
+    cam.s += (target.s - cam.s) * k;
+    if(Math.abs(target.s - cam.s) < .0005) cam.s = target.s;
+    if(!reduced){
+      NODES.forEach(function(n){
+        n.wx = n.x + Math.sin(t * .45 + n.phase) * 4.5;
+        n.wy = n.y + Math.cos(t * .38 + n.phase * 1.3) * 4.5;
+      });
+    }
+    draw(t);
+    clock.last = t;
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  var f0 = fitTarget();
+  cam = {x: f0.x, y: f0.y, s: f0.s}; target = {x: f0.x, y: f0.y, s: f0.s};
+  renderPanel(null);
+  requestAnimationFrame(frameLoop);
+  if(reduced){ setTimeout(function(){ draw(0); }, 350); }
+})();
+</script>
+</body>
+</html>
